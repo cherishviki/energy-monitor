@@ -1,0 +1,27 @@
+ # Go
+ backend/server
+ backend/tmp/
+ 
+ # Node
+ frontend/node_modules/
+ frontend/dist/
+ 
+ # Python
+ ai-engine/__pycache__/
+ ai-engine/*.pyc
+ ai-engine/.venv/
+ 
+ # IDE
+ .vscode/
+ .idea/
+ *.swp
+ 
+ # OS
+ .DS_Store
+ Thumbs.db
+ 
+ # Config
+ backend/config/config.yaml
+ 
+ # Temp
+ /tmp/

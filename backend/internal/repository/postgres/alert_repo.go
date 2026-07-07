@@ -1,0 +1,71 @@
+ package postgres
+ 
+ import (
+ 	"database/sql"
+ 	"github.com/energy-monitor/backend/internal/model"
+ )
+ 
+ type AlertRepo struct {
+ 	db *sql.DB
+ }
+ 
+ func NewAlertRepo(db *sql.DB) *AlertRepo {
+ 	return &AlertRepo{db: db}
+ }
+ 
+ func (r *AlertRepo) ListRules(page, pageSize int) ([]model.AlertRule, int, error) {
+ 	var total int
+ 	r.db.QueryRow("SELECT COUNT(*) FROM alert_rules").Scan(&total)
+ 	offset := (page - 1) * pageSize
+ 	rows, err := r.db.Query("SELECT id, rule_name, device_id, energy_type_id, alert_type, condition, severity, enabled, COALESCE(notify_channels,'{}'), cooldown_minutes, created_at FROM alert_rules ORDER BY id LIMIT $1 OFFSET $2", pageSize, offset)
+ 	if err != nil {
+ 		return nil, 0, err
+ 	}
+ 	defer rows.Close()
+ 	var rules []model.AlertRule
+ 	for rows.Next() {
+ 		var rule model.AlertRule
+ 		if err := rows.Scan(&rule.ID, &rule.RuleName, &rule.DeviceID, &rule.EnergyTypeID, &rule.AlertType, &rule.Condition, &rule.Severity, &rule.Enabled, &rule.NotifyChannels, &rule.CooldownMinutes, &rule.CreatedAt); err != nil {
+ 			return nil, 0, err
+ 		}
+ 		rules = append(rules, rule)
+ 	}
+ 	return rules, total, nil
+ }
+ 
+ func (r *AlertRepo) ListAlerts(page, pageSize int) ([]model.Alert, int, error) {
+ 	var total int
+ 	r.db.QueryRow("SELECT COUNT(*) FROM alerts").Scan(&total)
+ 	offset := (page - 1) * pageSize
+ 	rows, err := r.db.Query("SELECT id, rule_id, device_id, alert_time, actual_value, threshold_value, COALESCE(message,''), status, confirmed_by, confirmed_at, resolved_at, COALESCE(resolution_note,'') FROM alerts ORDER BY alert_time DESC LIMIT $1 OFFSET $2", pageSize, offset)
+ 	if err != nil {
+ 		return nil, 0, err
+ 	}
+ 	defer rows.Close()
+ 	var alerts []model.Alert
+ 	for rows.Next() {
+ 		var a model.Alert
+ 		if err := rows.Scan(&a.ID, &a.RuleID, &a.DeviceID, &a.AlertTime, &a.ActualValue, &a.ThresholdValue, &a.Message, &a.Status, &a.ConfirmedBy, &a.ConfirmedAt, &a.ResolvedAt, &a.ResolutionNote); err != nil {
+ 			return nil, 0, err
+ 		}
+ 		alerts = append(alerts, a)
+ 	}
+ 	return alerts, total, nil
+ }
+ 
+ func (r *AlertRepo) CreateRule(rule *model.AlertRule) (int64, error) {
+ 	var id int64
+ 	err := r.db.QueryRow("INSERT INTO alert_rules(rule_name, device_id, energy_type_id, alert_type, condition, severity, enabled, notify_channels, cooldown_minutes) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id",
+ 		rule.RuleName, rule.DeviceID, rule.EnergyTypeID, rule.AlertType, rule.Condition, rule.Severity, rule.Enabled, rule.NotifyChannels, rule.CooldownMinutes).Scan(&id)
+ 	return id, err
+ }
+ 
+ func (r *AlertRepo) ConfirmAlert(id int64, userID int64) error {
+ 	_, err := r.db.Exec("UPDATE alerts SET status='confirmed', confirmed_by=$1, confirmed_at=NOW() WHERE id=$2", userID, id)
+ 	return err
+ }
+ 
+ func (r *AlertRepo) ResolveAlert(id int64, note string) error {
+ 	_, err := r.db.Exec("UPDATE alerts SET status='resolved', resolved_at=NOW(), resolution_note=$1 WHERE id=$2", note, id)
+ 	return err
+ }
