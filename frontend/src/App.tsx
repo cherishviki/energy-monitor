@@ -13,7 +13,6 @@
  import KpiManagement from './pages/Settings/KpiManagement'
  import DeviceConfig from './pages/Device/DeviceConfig'
  import AIInsights from './pages/Analysis/AIInsights'
-import Benchmark from './pages/Analysis/Benchmark'
  import { useAuthStore } from './store/authStore'
  
  function ProtectedRoute({ children }: { children: React.ReactNode }) {
