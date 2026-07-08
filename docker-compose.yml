@@ -1,4 +1,4 @@
- services:
+﻿ services:
    postgres:
      image: postgres:15-alpine
      environment:
@@ -31,6 +31,8 @@
      environment:
        DB_HOST: postgres
        DB_PORT: "5432"
+       DB_USER: em_user
+       DB_PASSWORD: ${DB_PASSWORD:-em_password}
        REDIS_HOST: redis
  
  volumes:
