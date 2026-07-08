@@ -68,3 +68,13 @@
  - 修复 `UserManagement.tsx` 中 `getUsers` 和 `deleteUser` 在 `services/auth.ts` 中缺失的问题，新增两个导出函数
  - 移除所有 `docker-compose.yml` 中的弃用 `version` 属性
  - 清理 `backend/gen_all.py` 临时文件
+
+## 2026-07-08
+
+### 修复 - Docker 配置
+
+**修复内容**：
+- 移除所有 docker-compose.yml 中弃用的 version 属性
+- 修正 TDengine 镜像标签 tdengine/tdengine:3.0 -> tdengine/tdengine:3.3.1.0（原标签不存在）
+- 注意：Docker Hub 镜像拉取需要网络连接，当前环境无互联网访问
+
