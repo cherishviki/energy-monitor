@@ -5,15 +5,18 @@
  
  export default function AlertList() {
    const [alerts, setAlerts] = useState<any[]>([])
+  const [page, setPage] = useState(1)
+  const [total, setTotal] = useState(0)
+  const pageSize = 20
    const [loading, setLoading] = useState(true)
  
-   const load = async () => {
+  const load = async () => {
      setLoading(true)
-     try { const r = await getAlerts(); setAlerts(r.data || []) } catch {}
-     setLoading(false)
-   }
+     try { const r = await getAlerts(page, pageSize); setAlerts(r.data || []); setTotal(r.meta?.total || 0) } catch {}
+    setLoading(false)
+    }
  
-   useEffect(() => { load() }, [])
+   useEffect(() => { load() }, [page])
  
    const handleConfirm = async (id: number) => { await confirmAlert(id); load() }
    const handleResolve = async (id: number) => { await resolveAlert(id); load() }
@@ -50,6 +53,17 @@
            ))}
          </tbody>
        </table>
+      <div className="pagination">
+        <button disabled={page <= 1} onClick={() => setPage(page - 1)}>
+          上一页
+        </button>
+        <span style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>
+          第 {page} / {Math.ceil(total / pageSize) || 1} 页（共 {total} 条）
+        </span>
+        <button disabled={page >= Math.ceil(total / pageSize)} onClick={() => setPage(page + 1)}>
+          下一页
+        </button>
+      </div>
      </div>
    )
  }
