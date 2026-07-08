@@ -96,6 +96,7 @@ func Setup(r *gin.Engine, cfg *config.Config, pgRepo *postgres.AllRepos, tdRepo 
 				admin.GET("/users", userH.List)
 				admin.POST("/users", userH.Create)
 				admin.DELETE("/users/:id", userH.Delete)
+				admin.PUT("/users/:id/role", userH.UpdateRole)
 				admin.DELETE("/devices/:id", deviceH.Delete)
 				admin.GET("/users/applications", userH.ListApplications)
 				admin.POST("/users/applications/:id/approve", userH.ApproveApplication)

@@ -16,10 +16,10 @@
   --color-info: #3B82F6;
 
   /* Neutral */
-  --color-bg: #F0F2F5;
+  --color-bg: #E8EDF5;
   --color-surface: #FFFFFF;
-  --color-border: #E2E8F0;
-  --color-border-light: #F1F5F9;
+  --color-border: #D0D9E8;
+  --color-border-light: #E2EAF5;
 
   /* Sidebar */
   --color-sidebar: #0A2E3F;
@@ -28,8 +28,8 @@
 
   /* Text */
   --color-text: #1E293B;
-  --color-text-secondary: #64748B;
-  --color-text-muted: #94A3B8;
+  --color-text-secondary: #4A5B7A;
+  --color-text-muted: #7A8BA6;
   --color-text-inverse: #FFFFFF;
   --color-text-sidebar: rgba(255,255,255,0.75);
   --color-text-sidebar-active: #FFFFFF;

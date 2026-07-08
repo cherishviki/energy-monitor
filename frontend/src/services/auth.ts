@@ -25,6 +25,11 @@ export async function deleteUser(id: number) {
   return api.delete('/users/' + id)
 }
 
+export async function updateUserRole(id: number, roleId: number) {
+  return api.put("/users/" + id + "/role", { role_id: roleId })
+}
+
+
 export async function getApplications(status?: string) {
   const params: any = {}
   if (status) params.status = status

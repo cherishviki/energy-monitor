@@ -7,7 +7,7 @@
    color?: string
  }
  
- export default function EnergyLineChart({ data, title, unit, color = 'var(--color-info)' }: Props) {
+ export default function EnergyLineChart({ data, title, unit, color = '#3B82F6' }: Props) {
    const option = {
      title: title ? { text: title, left: 'center', textStyle: { fontSize: 14 } } : undefined,
      tooltip: { trigger: 'axis' as const },

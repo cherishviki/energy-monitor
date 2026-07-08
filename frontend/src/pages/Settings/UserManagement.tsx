@@ -1,5 +1,5 @@
 ﻿import { useEffect, useState } from 'react'
-import { getUsers, getApplications, approveApplication, rejectApplication, deleteUser } from '../../services/auth'
+import { getUsers, getApplications, approveApplication, rejectApplication, deleteUser, updateUserRole } from '../../services/auth'
 import { formatDateTime } from '../../utils/format'
 import { Check, X, Trash2 } from 'lucide-react'
 
@@ -29,6 +29,14 @@ export default function UserManagement() {
     if (!rejectId) return
     try { await rejectApplication(rejectId, rejectRemark); setRejectId(null); setRejectRemark(''); loadApps() } catch {}
   }
+
+  const handleRoleChange = async (userId: number, newRoleId: number) => {
+    try {
+      await updateUserRole(userId, newRoleId)
+      loadUsers()
+    } catch {}
+  }
+
   const handleDeleteUser = async (id: number) => {
     if (id === 1 || !confirm('确定删除该用户？')) return
     try { await deleteUser(id); loadUsers() } catch {}
@@ -82,7 +90,15 @@ export default function UserManagement() {
                   <tr key={u.id}>
                     <td><strong>{u.username}</strong></td>
                     <td>{u.real_name || '-'}</td>
-                    <td>{['', '管理员', '运营', '操作员', '观察员'][u.role_id] || '-'}</td>
+                    <td>
+              <select value={u.role_id} onChange={(e) => handleRoleChange(u.id, Number(e.target.value))}
+                className="form-input" style={{ padding: '2px 6px', fontSize: 12, width: 96 }}>
+                <option value={1}>管理员</option>
+                <option value={2}>运营</option>
+                <option value={3}>操作员</option>
+                <option value={4}>观察员</option>
+              </select>
+            </td>
                     <td>{u.phone || '-'}</td>
                     <td><span className={'badge ' + (u.status === 1 ? 'badge--success' : 'badge--danger')}>{u.status === 1 ? '正常' : '禁用'}</span></td>
                     <td style={{ fontFamily: 'var(--font-mono)', fontSize: 12 }}>{formatDateTime(u.created_at)}</td>

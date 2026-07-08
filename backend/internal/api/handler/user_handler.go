@@ -2,7 +2,9 @@
 
 import (
 	"database/sql"
+	"math/rand"
 	"strconv"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"golang.org/x/crypto/bcrypt"
@@ -11,6 +13,21 @@ import (
 	"github.com/energy-monitor/backend/internal/repository/postgres"
 	"github.com/energy-monitor/backend/pkg/response"
 )
+
+var rng = rand.New(rand.NewSource(time.Now().UnixNano()))
+
+const passwordChars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$%"
+
+func generateRandomPassword(length int) string {
+	if length < 8 {
+		length = 10
+	}
+	pwd := make([]byte, length)
+	for i := range pwd {
+		pwd[i] = passwordChars[rng.Intn(len(passwordChars))]
+	}
+	return string(pwd)
+}
 
 type UserHandler struct {
 	userRepo *postgres.UserRepo
@@ -32,39 +49,17 @@ func (h *UserHandler) List(c *gin.Context) {
 	response.SuccessPaginated(c, users, total, page, pageSize)
 }
 
-func (h *UserHandler) Delete(c *gin.Context) {
-	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
-	if err != nil {
-		response.BadRequest(c, "invalid id")
-		return
-	}
-	if err := h.userRepo.Delete(id); err != nil {
-		response.ServerError(c, err.Error())
-		return
-	}
-	response.Success(c, nil)
-}
-
 func (h *UserHandler) Create(c *gin.Context) {
 	var req model.UserCreateRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		response.BadRequest(c, err.Error())
 		return
 	}
-	if req.Username == "" || req.Password == "" {
-		response.BadRequest(c, "用户名和密码不能为空")
-		return
-	}
-	if req.RoleID <= 0 {
-		req.RoleID = 3
-	}
-
 	hash, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
 	if err != nil {
 		response.ServerError(c, "密码加密失败")
 		return
 	}
-
 	user := &model.User{
 		Username:     req.Username,
 		PasswordHash: string(hash),
@@ -80,4 +75,126 @@ func (h *UserHandler) Create(c *gin.Context) {
 		return
 	}
 	response.Success(c, gin.H{"id": id})
+}
+
+func (h *UserHandler) Delete(c *gin.Context) {
+	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil {
+		response.BadRequest(c, "invalid id")
+		return
+	}
+	if err := h.userRepo.Delete(id); err != nil {
+		response.ServerError(c, err.Error())
+		return
+	}
+	response.Success(c, nil)
+}
+
+// Application management
+func (h *UserHandler) ListApplications(c *gin.Context) {
+	status := c.DefaultQuery("status", "")
+	apps, err := h.userRepo.ListApplications(status)
+	if err != nil {
+		response.ServerError(c, err.Error())
+		return
+	}
+	response.Success(c, apps)
+}
+
+func (h *UserHandler) ApproveApplication(c *gin.Context) {
+	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil {
+		response.BadRequest(c, "invalid id")
+		return
+	}
+	adminID, _ := c.Get("user_id")
+
+	app, err := h.userRepo.GetApplicationByID(id)
+	if err != nil {
+		response.BadRequest(c, "申请不存在")
+		return
+	}
+	if app.Status != "pending" {
+		response.BadRequest(c, "该申请已被处理")
+		return
+	}
+
+	password := generateRandomPassword(10)
+	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		response.ServerError(c, "密码生成失败")
+		return
+	}
+
+	user := &model.User{
+		Username:     app.Username,
+		PasswordHash: string(hash),
+		RoleID:       3,
+		RealName:     app.RealName,
+		Phone:        app.Phone,
+		Email:        app.Email,
+		Status:       1,
+	}
+	if _, err := h.userRepo.Create(user); err != nil {
+		response.ServerError(c, "创建用户失败")
+		return
+	}
+
+	if err := h.userRepo.ApproveApplication(id, adminID.(int64)); err != nil {
+		response.ServerError(c, "更新申请状态失败")
+		return
+	}
+
+	response.Success(c, gin.H{
+		"message":          "审批通过",
+		"username":         app.Username,
+		"generated_password": password,
+	})
+}
+
+func (h *UserHandler) RejectApplication(c *gin.Context) {
+	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil {
+		response.BadRequest(c, "invalid id")
+		return
+	}
+	adminID, _ := c.Get("user_id")
+
+	var req struct {
+		Remark string `json:"remark"`
+	}
+	c.ShouldBindJSON(&req)
+	if req.Remark == "" {
+		req.Remark = "管理员未填写原因"
+	}
+
+	if err := h.userRepo.RejectApplication(id, adminID.(int64), req.Remark); err != nil {
+		response.ServerError(c, err.Error())
+		return
+	}
+	response.Success(c, gin.H{"message": "已拒绝申请"})
+}
+
+func (h *UserHandler) UpdateRole(c *gin.Context) {
+	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil {
+		response.BadRequest(c, "invalid id")
+		return
+	}
+	var req struct {
+		RoleID int64 `json:"role_id"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.BadRequest(c, err.Error())
+		return
+	}
+	if req.RoleID < 1 || req.RoleID > 4 {
+		response.BadRequest(c, "无效的角色ID")
+		return
+	}
+	if err := h.userRepo.UpdateRole(id, req.RoleID); err != nil {
+		response.ServerError(c, err.Error())
+		return
+	}
+	response.Success(c, gin.H{"message": "角色更新成功"})
 }
