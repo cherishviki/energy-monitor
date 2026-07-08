@@ -29,3 +29,7 @@ node_modules/
 backend/server
 build.log
 *.tar.gz
+
+# Build artifacts
+frontend/dist/
+frontend/tsconfig.tsbuildinfo
