@@ -120,3 +120,11 @@ et/http 导入
 ### Fix - DB connection config causing login failure
 
 config.go now reads DB_HOST/DB_PORT/REDIS_HOST env vars; docker-compose passes DB_HOST=postgres
+
+## 2026-07-08
+
+### Fix - DB connection retry + healthcheck
+
+postgres.go: add retry loop (up to 30 attempts, 2s interval)
+main.go: exit with Fatal if DB unavailable (Docker auto-restarts)
+docker-compose: add healthcheck to postgres, condition: service_healthy
