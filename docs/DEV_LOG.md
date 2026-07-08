@@ -210,3 +210,16 @@ Every login attempt failed with "invalid username or password".
 - POST /api/v1/users — 管理员创建用户（含 bcrypt 加密）
 
 **验证**：go build ./... 通过，Docker 启动正常，API 返回数据
+
+## 2026-07-08
+
+### Docs - 完善项目文档（更新 README + 技术方案）
+
+**更新内容**：
+- 全面重写 README.md：系统架构图、完整功能列表、用户角色权限表
+- 数据库 ER 关系、完整 API 接口文档（含权限说明）
+- 账号申请审批流程图、种子数据一览
+- 部署指南、环境变量表、开发日志摘要
+- 更新 TECHNICAL_PLAN.md 版本号至 v1.1
+- 更新数据库设计和 API 接口列表，反映新增功能
+- 移除已删除的标杆对标模块说明
