@@ -62,7 +62,7 @@ export default function Login() {
           <p style={{ fontSize: 13, color: 'var(--color-text-muted)', marginTop: 4 }}>
             {mode === 'login' ? '能源化工企业能耗监测与优化平台'
               : mode === 'apply' ? '填写信息提交申请，等待管理员审批'
-              : '管理员审批通过后会分配账号密码，请耐心等待'}
+              : '申请已提交，请等待管理员审批，通过后会分配账号密码'}
           </p>
           <div style={{ width: 40, height: 3, margin: '16px auto 0', background: 'linear-gradient(90deg, var(--color-accent), var(--color-primary-light))', borderRadius: 2 }} />
         </div>
@@ -117,7 +117,11 @@ export default function Login() {
         )}
 
         {mode === 'done' && (
-          <div style={{ textAlign: 'center', padding: '20px 0' }}>
+          <div style={{ textAlign: 'center', padding: '12px 0' }}>
+            <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginBottom: 16, lineHeight: 1.6 }}>
+              申请已成功提交！<br />
+              请等待管理员审批，审批结果会另行通知。
+            </p>
             <button className="btn-primary" onClick={() => { setMode('login'); setError('') }}>
               <LogIn size={18} /> 返回登录
             </button>

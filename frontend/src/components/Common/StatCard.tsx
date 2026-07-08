@@ -6,11 +6,12 @@ interface StatCardProps {
   value: string | number
   color?: string
   change?: { value: string; positive: boolean }
+  onClick?: () => void
 }
 
-export default function StatCard({ icon, label, value, color, change }: StatCardProps) {
+export default function StatCard({ icon, label, value, color, change, onClick }: StatCardProps) {
   return (
-    <div className="stat-card">
+    <div className="stat-card" onClick={onClick} style={onClick ? { cursor: 'pointer' } : undefined}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <div style={{
           width: 40, height: 40, borderRadius: 8,

@@ -1,4 +1,5 @@
 ﻿import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Activity, Monitor, Bell, Zap, AlertTriangle, ChevronRight } from 'lucide-react'
 import EnergyPieChart from '../../components/Charts/EnergyPieChart'
 import EnergyBarChart from '../../components/Charts/EnergyBarChart'
@@ -41,6 +42,7 @@ export default function EnergyDashboard() {
     value: s.total_value,
   }))
 
+  const navigate = useNavigate()
   const hasAlerts = alerts.length > 0
   const alertChange = hasAlerts
     ? { value: alerts.length + ' 条未处理', positive: false }
@@ -67,7 +69,7 @@ export default function EnergyDashboard() {
       <div className="grid-4" style={{ marginBottom: 'var(--space-lg)' }}>
         <StatCard icon={<Zap size={20} />} label="总能耗" value={total.toFixed(2)} color="var(--color-primary)" />
         <StatCard icon={<Monitor size={20} />} label="监测设备" value={types.length.toString()} color="var(--color-info)" />
-        <StatCard icon={<Bell size={20} />} label="活跃告警" value={alerts.length.toString()} color={hasAlerts ? 'var(--color-danger)' : 'var(--color-success)'} change={alertChange} />
+        <StatCard icon={<Bell size={20} />} label="活跃告警" value={alerts.length.toString()} color={hasAlerts ? 'var(--color-danger)' : 'var(--color-success)'} change={alertChange} onClick={() => navigate('/alert')} />
         <StatCard icon={<Activity size={20} />} label="能源类型" value={summary.length.toString()} color="var(--color-accent)" />
       </div>
 
