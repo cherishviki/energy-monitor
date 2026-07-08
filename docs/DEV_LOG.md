@@ -90,3 +90,11 @@ et/http 导入
 - 删除残留的空目录 epository/
 - 验证：go build ./... 通过，无编译错误
 
+
+## 2026-07-08
+
+### 新增 - 默认管理员账号
+
+- 创建 migrations/006_seed_admin.sql，插入默认管理员用户
+- 用户名: admin / 密码: admin123
+- 密码已使用 bcrypt 哈希存储
