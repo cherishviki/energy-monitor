@@ -19,10 +19,10 @@
  
    useEffect(() => { load() }, [page])
  
-   const sortedAlerts = [...alerts].sort((a: any, b: any) => {
-     const order: Record<string, number> = { unconfirmed: 0, confirmed: 1, resolved: 2 }
-     return (order[a.status] || 0) - (order[b.status] || 0)
-   })
+  const sortedAlerts = [...alerts].sort((a: any, b: any) => {
+     const order: Record<string, number> = { confirmed: 0, unconfirmed: 1, resolved: 2 }
+    return (order[a.status] || 0) - (order[b.status] || 0)
+  })
  
   const allSelected = alerts.length > 0 && alerts.every(a => selectedIds.has(a.id))
   const toggleSelect = (id: number) => {
