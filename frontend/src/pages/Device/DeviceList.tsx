@@ -14,7 +14,7 @@
    }
    useEffect(() => { load() }, [])
  
-   if (loading) return <div style={{ padding: 24, textAlign: 'center', color: '#999' }}>加载中...</div>
+   if (loading) return <div style={{ padding: 24, textAlign: 'center', color: 'var(--color-text-muted)' }}>加载中...</div>
  
    return (
      <div>
@@ -23,24 +23,24 @@
        </div>
        <table className="data-table">
          <thead>
-           <tr style={{ background: '#f8f9fa', borderBottom: '2px solid #e0e0e0' }}>
-             <th style={{ padding: '10px 12px', textAlign: 'left', fontSize: 13, color: '#666' }}>设备名称</th>
-             <th style={{ padding: '10px 12px', textAlign: 'left', fontSize: 13, color: '#666' }}>编码</th>
-             <th style={{ padding: '10px 12px', textAlign: 'left', fontSize: 13, color: '#666' }}>协议</th>
-             <th style={{ padding: '10px 12px', textAlign: 'center', fontSize: 13, color: '#666' }}>状态</th>
-             <th style={{ padding: '10px 12px', textAlign: 'right', fontSize: 13, color: '#666' }}>采集间隔</th>
-             <th style={{ padding: '10px 12px', textAlign: 'right', fontSize: 13, color: '#666' }}>创建时间</th>
+           <tr>
+             <th>设备名称</th>
+             <th>编码</th>
+             <th>协议</th>
+             <th style={{ textAlign: 'center' }}>状态</th>
+             <th style={{ textAlign: 'right' }}>采集间隔</th>
+             <th style={{ textAlign: 'right' }}>创建时间</th>
            </tr>
          </thead>
          <tbody>
            {devices.map((d) => (
-             <tr key={d.id} style={{ borderBottom: '1px solid #f0f0f0' }}>
-               <td style={{ padding: '8px 12px', fontSize: 13 }}>{d.device_name}</td>
-               <td style={{ padding: '8px 12px', fontSize: 13 }}>{d.device_code}</td>
-               <td style={{ padding: '8px 12px', fontSize: 13 }}>{d.protocol_type}</td>
-               <td style={{ padding: '8px 12px', fontSize: 13, textAlign: 'center' }}>{DEVICE_STATUS[d.status] || d.status}</td>
-               <td style={{ padding: '8px 12px', fontSize: 13, textAlign: 'right' }}>{d.collect_interval}s</td>
-               <td style={{ padding: '8px 12px', fontSize: 13, textAlign: 'right' }}>{formatDateTime(d.created_at)}</td>
+             <tr key={d.id}>
+               <td>{d.device_name}</td>
+               <td>{d.device_code}</td>
+               <td>{d.protocol_type}</td>
+               <td style={{ textAlign: 'center' }}>{DEVICE_STATUS[d.status] || d.status}</td>
+               <td style={{ textAlign: 'right' }}>{d.collect_interval}s</td>
+               <td style={{ textAlign: 'right' }}>{formatDateTime(d.created_at)}</td>
              </tr>
            ))}
          </tbody>

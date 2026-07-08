@@ -7,7 +7,6 @@ const pageTitles: Record<string, string> = {
   '/dashboard': '能耗看板',
   '/analysis/multi-dim': '多维分析',
   '/analysis/trend': '趋势分析',
-  '/analysis/benchmark': '标杆对标',
   '/alert': '告警管理',
   '/alert/rules': '告警规则',
   '/report': '报告管理',

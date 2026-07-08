@@ -103,7 +103,6 @@ export default function Sidebar() {
           {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
         </button>
       </div>
-      <style>{'@keyframes pulse-bar { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }'}</style>
     </aside>
   )
 }

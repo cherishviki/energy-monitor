@@ -417,3 +417,10 @@ input, select, textarea {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-text-muted);
 }
+
+
+/* Sidebar gradient pulse animation */
+@keyframes pulse-bar {
+  0%,100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}

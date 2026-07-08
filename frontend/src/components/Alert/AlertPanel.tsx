@@ -33,9 +33,8 @@ export default function AlertPanel({ alerts, onConfirm, onResolve }: Props) {
           <div key={a.id} style={{
             display: 'flex', alignItems: 'flex-start', gap: 12,
             padding: '12px 14px',
-            background: 'var(--color-surface)',
-            border: '1px solid var(--color-border-light)',
-            borderLeft: '3px solid ' + cfg.dot,
+            background: cfg.dot + '10',
+            border: '1px solid ' + cfg.dot + '40',
             borderRadius: 'var(--radius-sm)',
             transition: 'box-shadow 0.15s',
           }}

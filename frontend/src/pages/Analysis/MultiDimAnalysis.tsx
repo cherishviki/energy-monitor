@@ -19,8 +19,8 @@
        <div style={{ marginBottom: 16 }}>
          <DateRangePicker start={start} end={end} onChange={(s, e) => { setStart(s); setEnd(e) }} />
        </div>
-       <div style={{ background: '#fff', borderRadius: 4, padding: 16 }}>
-         <EnergyBarChart data={mockData} title="各产线能耗对比" color="#1A5276" />
+       <div style={{ background: 'var(--color-surface)', padding: 'var(--space-lg)' }}>
+         <EnergyBarChart data={mockData} title="各产线能耗对比"  />
        </div>
      </div>
    )

@@ -1,4 +1,5 @@
  import ReactECharts from 'echarts-for-react'
+import { ENERGY_COLORS } from '../../utils/constants'
  
  interface Props {
    data: { name: string; value: number }[]
@@ -6,7 +7,7 @@
  }
  
  export default function EnergyPieChart({ data, title }: Props) {
-   const colors = ['#F39C12', '#3498DB', '#E74C3C', '#9B59B6', '#1ABC9C']
+   const colors = Object.values(ENERGY_COLORS)
    const option = {
      title: title ? { text: title, left: 'center', textStyle: { fontSize: 14 } } : undefined,
      tooltip: { trigger: 'item' as const, formatter: '{b}: {c} ({d}%)' },

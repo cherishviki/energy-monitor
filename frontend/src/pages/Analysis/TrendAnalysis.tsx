@@ -17,7 +17,7 @@
        <div style={{ marginBottom: 16 }}>
          <DateRangePicker start={start} end={end} onChange={(s, e) => { setStart(s); setEnd(e) }} />
        </div>
-       <div style={{ background: '#fff', borderRadius: 4, padding: 16 }}>
+       <div style={{ background: 'var(--color-surface)', padding: 'var(--space-lg)' }}>
          <EnergyLineChart data={mockTrend} title="月度能耗趋势" unit="kWh" />
        </div>
      </div>

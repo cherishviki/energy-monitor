@@ -49,16 +49,6 @@ export default function Login() {
       background: 'linear-gradient(135deg, #083244 0%, #0A2E3F 40%, #0D4F6B 100%)',
       position: 'relative', overflow: 'hidden',
     }}>
-      <div style={{
-        position: 'absolute', inset: 0, opacity: 0.06,
-        backgroundImage: 'radial-gradient(circle at 25% 50%, #00B894 0%, transparent 50%), radial-gradient(circle at 75% 30%, #1A6B8A 0%, transparent 50%)',
-      }} />
-      <div style={{
-        position: 'absolute', bottom: '10%', left: '5%', right: '5%', height: 1,
-        background: 'linear-gradient(90deg, transparent, rgba(0,184,148,0.3), transparent)',
-        animation: 'pulse-glow 3s ease-in-out infinite',
-      }} />
-
       <div className="card" style={{
         width: 380, padding: '40px 36px', borderRadius: 12,
         boxShadow: '0 20px 60px rgba(0,0,0,0.3)', position: 'relative',
