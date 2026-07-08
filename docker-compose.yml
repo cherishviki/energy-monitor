@@ -9,17 +9,12 @@
        - "5432:5432"
      volumes:
        - pg_data:/var/lib/postgresql/data
-   tdengine:
-     image: tdengine/tdengine:3.3.1.0
-     ports:
-       - "6030:6030"
-       - "6041:6041"
-     volumes:
-       - td_data:/var/lib/taos
+ 
    redis:
      image: redis:7-alpine
      ports:
        - "6379:6379"
+ 
    backend:
      build: ./backend
      ports:
@@ -28,8 +23,10 @@
        - postgres
        - redis
      environment:
-       CONFIG_PATH: /app/config/config.yaml
+       DB_HOST: postgres
+       DB_PORT: "5432"
+       REDIS_HOST: redis
+ 
  volumes:
    pg_data:
-   td_data:
    redis_data:

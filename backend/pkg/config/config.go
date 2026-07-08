@@ -54,5 +54,17 @@
  	if err := yaml.Unmarshal(data, &cfg); err != nil {
  		return nil, err
  	}
+ 	if v := os.Getenv("DB_HOST"); v != "" {
+ 		cfg.Database.Host = v
+ 	}
+ 	if v := os.Getenv("DB_PORT"); v != "" {
+ 		cfg.Database.Port = v
+ 	}
+ 	if v := os.Getenv("REDIS_HOST"); v != "" {
+ 		cfg.Redis.Host = v
+ 	}
+ 	if v := os.Getenv("JWT_SECRET"); v != "" {
+ 		cfg.JWT.Secret = v
+ 	}
  	return &cfg, nil
  }

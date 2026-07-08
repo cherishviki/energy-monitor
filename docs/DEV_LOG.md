@@ -108,3 +108,15 @@ et/http 导入
 **修复**：删除 COPY go.mod + go mod download 步骤，直接用 COPY . . 复制全部代码（含 vendor 目录），通过 -mod=vendor 本地编译，构建不再需要联网。
 
 **验证**：GOPROXY=off go build -mod=vendor ./... 编译通过，无错误。
+
+## 2026-07-08
+
+### 修复 - 数据库连接配置导致登录失败
+
+**问题**：在 Docker 容器内运行时，config.yaml 中 database.host: 
+
+## 2026-07-08
+
+### Fix - DB connection config causing login failure
+
+config.go now reads DB_HOST/DB_PORT/REDIS_HOST env vars; docker-compose passes DB_HOST=postgres
