@@ -1,39 +1,166 @@
- import { useEffect, useState } from 'react'
- import { getUsers, deleteUser } from '../../services/auth'
- import { formatDateTime } from '../../utils/format'
- 
- export default function UserManagement() {
-   const [users, setUsers] = useState<any[]>([])
- 
-   useEffect(() => {
-     getUsers().then((r) => setUsers(r.data || [])).catch(() => {})
-   }, [])
- 
-   return (
-     <div>
-       <h3 className="page-heading">用户管理</h3>
-       <table className="data-table">
-         <thead>
-           <tr style={{ background: '#f8f9fa', borderBottom: '2px solid #e0e0e0' }}>
-             <th style={{ padding: '10px 12px', textAlign: 'left', fontSize: 13, color: '#666' }}>用户名</th>
-             <th style={{ padding: '10px 12px', textAlign: 'left', fontSize: 13, color: '#666' }}>姓名</th>
-             <th style={{ padding: '10px 12px', textAlign: 'left', fontSize: 13, color: '#666' }}>邮箱</th>
-             <th style={{ padding: '10px 12px', textAlign: 'center', fontSize: 13, color: '#666' }}>状态</th>
-             <th style={{ padding: '10px 12px', textAlign: 'right', fontSize: 13, color: '#666' }}>创建时间</th>
-           </tr>
-         </thead>
-         <tbody>
-           {users.map((u) => (
-             <tr key={u.id} style={{ borderBottom: '1px solid #f0f0f0' }}>
-               <td style={{ padding: '8px 12px', fontSize: 13 }}>{u.username}</td>
-               <td style={{ padding: '8px 12px', fontSize: 13 }}>{u.real_name}</td>
-               <td style={{ padding: '8px 12px', fontSize: 13 }}>{u.email}</td>
-               <td style={{ padding: '8px 12px', fontSize: 13, textAlign: 'center' }}>{u.status === 1 ? '启用' : '停用'}</td>
-               <td style={{ padding: '8px 12px', fontSize: 13, textAlign: 'right' }}>{formatDateTime(u.created_at)}</td>
-             </tr>
-           ))}
-         </tbody>
-       </table>
-     </div>
-   )
- }
+﻿import { useEffect, useState } from 'react'
+import { getUsers, getApplications, approveApplication, rejectApplication, deleteUser } from '../../services/auth'
+import { formatDateTime } from '../../utils/format'
+import { Check, X, Trash2 } from 'lucide-react'
+
+export default function UserManagement() {
+  const [tab, setTab] = useState<'users' | 'applications'>('users')
+  const [users, setUsers] = useState<any[]>([])
+  const [apps, setApps] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+  const [pwdModal, setPwdModal] = useState<string | null>(null)
+  const [rejectId, setRejectId] = useState<number | null>(null)
+  const [rejectRemark, setRejectRemark] = useState('')
+
+  const loadUsers = async () => {
+    setLoading(true)
+    try { const r = await getUsers(); setUsers(r.data || []) } catch {}
+    setLoading(false)
+  }
+  const loadApps = async () => {
+    try { const r = await getApplications(); setApps(r.data || []) } catch {}
+  }
+  useEffect(() => { loadUsers(); loadApps() }, [])
+
+  const handleApprove = async (id: number) => {
+    try { const res = await approveApplication(id); setPwdModal(res.data.generated_password); loadApps() } catch {}
+  }
+  const handleReject = async () => {
+    if (!rejectId) return
+    try { await rejectApplication(rejectId, rejectRemark); setRejectId(null); setRejectRemark(''); loadApps() } catch {}
+  }
+  const handleDeleteUser = async (id: number) => {
+    if (id === 1 || !confirm('确定删除该用户？')) return
+    try { await deleteUser(id); loadUsers() } catch {}
+  }
+
+  const pendingCount = apps.filter((a: any) => a.status === 'pending').length
+
+  return (
+    <div>
+      <h3 className="page-heading">用户管理</h3>
+
+      <div className="tab-bar" style={{ marginBottom: 'var(--space-lg)' }}>
+        <button className={'tab-item' + (tab === 'users' ? ' active' : '')} onClick={() => setTab('users')}>
+          用户列表
+        </button>
+        <button className={'tab-item' + (tab === 'applications' ? ' active' : '')} onClick={() => setTab('applications')}>
+          申请审批
+          {pendingCount > 0 && <span className="badge badge--warning" style={{ marginLeft: 6 }}>{pendingCount}</span>}
+        </button>
+      </div>
+
+      {pwdModal && (
+        <div className="card" style={{ marginBottom: 'var(--space-lg)', border: '2px solid var(--color-accent)' }}>
+          <div className="card-body" style={{ textAlign: 'center' }}>
+            <p style={{ fontSize: 14, color: 'var(--color-text-secondary)', marginBottom: 4 }}>审批通过！</p>
+            <p style={{ fontSize: 12, color: 'var(--color-text-muted)', marginBottom: 8 }}>生成的密码（请单独告知用户）：</p>
+            <div style={{
+              fontFamily: 'var(--font-mono)', fontSize: 20, fontWeight: 700,
+              color: 'var(--color-accent)', padding: '8px 24px',
+              background: '#F0FDF4', borderRadius: 6, display: 'inline-block',
+            }}>{pwdModal}</div>
+            <button className="btn-secondary" style={{ display: 'block', margin: '12px auto 0' }}
+              onClick={() => setPwdModal(null)}>关闭</button>
+          </div>
+        </div>
+      )}
+
+      {tab === 'users' && (
+        <div className="card">
+          <div className="card-body" style={{ padding: 0 }}>
+            <table className="data-table">
+              <thead><tr>
+                <th>用户名</th><th>姓名</th><th>角色</th><th>电话</th><th>状态</th><th>创建时间</th><th style={{ textAlign: 'center' }}>操作</th>
+              </tr></thead>
+              <tbody>
+                {loading ? (
+                  <tr><td colSpan={7} style={{ textAlign: 'center', padding: 32, color: 'var(--color-text-muted)' }}>加载中...</td></tr>
+                ) : users.length === 0 ? (
+                  <tr><td colSpan={7} style={{ textAlign: 'center', padding: 32, color: 'var(--color-text-muted)' }}>暂无用户</td></tr>
+                ) : users.map((u: any) => (
+                  <tr key={u.id}>
+                    <td><strong>{u.username}</strong></td>
+                    <td>{u.real_name || '-'}</td>
+                    <td>{['', '管理员', '运营', '操作员', '观察员'][u.role_id] || '-'}</td>
+                    <td>{u.phone || '-'}</td>
+                    <td><span className={'badge ' + (u.status === 1 ? 'badge--success' : 'badge--danger')}>{u.status === 1 ? '正常' : '禁用'}</span></td>
+                    <td style={{ fontFamily: 'var(--font-mono)', fontSize: 12 }}>{formatDateTime(u.created_at)}</td>
+                    <td style={{ textAlign: 'center' }}>
+                      {u.id !== 1 && (
+                        <button className="btn-danger" style={{ padding: '4px 10px', fontSize: 12 }}
+                          onClick={() => handleDeleteUser(u.id)}><Trash2 size={13} /> 删除</button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {tab === 'applications' && (
+        <div className="card">
+          <div className="card-body" style={{ padding: 0 }}>
+            <table className="data-table">
+              <thead><tr>
+                <th>用户名</th><th>姓名</th><th>电话</th><th>邮箱</th><th>状态</th><th>申请时间</th><th style={{ textAlign: 'center' }}>操作</th>
+              </tr></thead>
+              <tbody>
+                {apps.length === 0 ? (
+                  <tr><td colSpan={7} style={{ textAlign: 'center', padding: 32, color: 'var(--color-text-muted)' }}>暂无申请</td></tr>
+                ) : apps.map((a: any) => (
+                  <tr key={a.id}>
+                    <td><strong>{a.username}</strong></td>
+                    <td>{a.real_name || '-'}</td>
+                    <td>{a.phone || '-'}</td>
+                    <td>{a.email || '-'}</td>
+                    <td>
+                      {a.status === 'pending' ? <span className="badge badge--warning">待审批</span>
+                        : a.status === 'approved' ? <span className="badge badge--success">已通过</span>
+                        : <span className="badge badge--danger">已拒绝</span>}
+                    </td>
+                    <td style={{ fontFamily: 'var(--font-mono)', fontSize: 12 }}>{formatDateTime(a.created_at)}</td>
+                    <td style={{ textAlign: 'center' }}>
+                      {a.status === 'pending' ? (
+                        <div style={{ display: 'flex', gap: 6, justifyContent: 'center' }}>
+                          <button className="btn-primary" style={{ padding: '4px 10px', fontSize: 12 }}
+                            onClick={() => handleApprove(a.id)}><Check size={13} /> 通过</button>
+                          <button className="btn-danger" style={{ padding: '4px 10px', fontSize: 12 }}
+                            onClick={() => setRejectId(a.id)}><X size={13} /> 拒绝</button>
+                        </div>
+                      ) : a.status === 'rejected' ? <span style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>{a.remark}</span> : null}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {rejectId && (
+        <div style={{
+          position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100,
+        }}>
+          <div className="card" style={{ width: 380 }}>
+            <div className="card-body">
+              <h4 style={{ marginBottom: 16 }}>拒绝申请</h4>
+              <div className="form-group">
+                <label className="form-label">拒绝原因</label>
+                <input className="form-input" value={rejectRemark}
+                  onChange={(e) => setRejectRemark(e.target.value)} placeholder="请输入拒绝原因" />
+              </div>
+              <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 16 }}>
+                <button className="btn-secondary" onClick={() => { setRejectId(null); setRejectRemark('') }}>取消</button>
+                <button className="btn-danger" onClick={handleReject}>确认拒绝</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
