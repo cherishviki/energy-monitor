@@ -11,3 +11,12 @@
    const res = await api.get('/auth/profile')
    return res.data
  }
+ 
+ export async function getUsers(page = 1, pageSize = 20) {
+   const res = await api.get('/users', { params: { page, page_size: pageSize } })
+   return res.data
+ }
+ 
+ export async function deleteUser(id: number) {
+   return api.delete(`/users/${id}`)
+ }

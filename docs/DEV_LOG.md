@@ -58,3 +58,13 @@
  - 3 个 Dockerfile、3 个 Docker Compose 文件
  
  **说明**：一期基础平台编码完成。AI 引擎和数据采集模块为框架实现，需要后续阶段完善。
+
+
+ ## 2026-07-08
+ 
+ ### 修复 - 前端构建错误与 Docker 配置
+ 
+ **修复内容**：
+ - 修复 `UserManagement.tsx` 中 `getUsers` 和 `deleteUser` 在 `services/auth.ts` 中缺失的问题，新增两个导出函数
+ - 移除所有 `docker-compose.yml` 中的弃用 `version` 属性
+ - 清理 `backend/gen_all.py` 临时文件
