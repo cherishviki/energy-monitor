@@ -183,3 +183,30 @@ Every login attempt failed with "invalid username or password".
 - 替换所有内联样式为设计令牌变量
 
 **验证**：tsc --noEmit 通过，vite build 构建成功（7.45s，1.3MB JS + 7.2KB CSS）
+
+## 2026-07-08
+
+### Feat - 后端功能完善：数据模拟器 + 实时 API + 种子数据
+
+**目标**：解决"没有数据、页面空白"的问题，实现实时数据驱动。
+
+**数据模拟器**（internal/simulator/simulator.go）：
+- 后台协程每30秒生成一次能耗数据
+- 峰谷平模型：早高峰 8-12 时 +30%，夜间 23-6 时 -60%
+- 每次加随机噪声 ±6%，5% 概率触发异常峰值生成告警
+- 启动时回填7天历史数据（每小时一个采样点）
+- 数据写入 manual_data_entries 表 + 内存缓存供实时 API
+
+**种子数据**：
+- 4个用户：admin / manager(manager123) / operator / viewer
+- 4条产线：合成氨A/B、尿素C、甲醇D
+- 4个班组：甲/乙/丙/丁班，16个产线-班组绑定
+- 8个设备：覆盖电力/水/天然气/蒸汽/压缩空气
+- 5条告警规则 + 8个KPI月度目标
+
+**新增 API**：
+- GET /api/v1/energy/realtime — 实时能耗数据（5种能源类型的当前值、累计值、趋势）
+- GET /api/v1/energy/trend?hours=24&type=electricity — 历史趋势
+- POST /api/v1/users — 管理员创建用户（含 bcrypt 加密）
+
+**验证**：go build ./... 通过，Docker 启动正常，API 返回数据
