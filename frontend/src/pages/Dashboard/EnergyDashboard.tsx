@@ -43,9 +43,11 @@ export default function EnergyDashboard() {
   }))
 
   const navigate = useNavigate()
-  const hasAlerts = alerts.length > 0
+  const alertCount = alerts.length
+  const displayCount = alertCount > 99 ? '99+' : String(alertCount)
+  const hasAlerts = alertCount > 0
   const alertChange = hasAlerts
-    ? { value: alerts.length + ' 条未处理', positive: false }
+    ? { value: displayCount + ' 条未处理', positive: false }
     : { value: '全部已处理', positive: true }
 
   if (loading) {
@@ -69,7 +71,7 @@ export default function EnergyDashboard() {
       <div className="grid-4" style={{ marginBottom: 'var(--space-lg)' }}>
         <StatCard icon={<Zap size={20} />} label="总能耗" value={total.toFixed(2)} color="var(--color-primary)" />
         <StatCard icon={<Monitor size={20} />} label="监测设备" value={types.length.toString()} color="var(--color-info)" />
-        <StatCard icon={<Bell size={20} />} label="活跃告警" value={alerts.length.toString()} color={hasAlerts ? 'var(--color-danger)' : 'var(--color-success)'} change={alertChange} onClick={() => navigate('/alert')} />
+        <StatCard icon={<Bell size={20} />} label="活跃告警" value={displayCount} color={hasAlerts ? 'var(--color-danger)' : 'var(--color-success)'} change={alertChange} onClick={() => navigate('/alert')} />
         <StatCard icon={<Activity size={20} />} label="能源类型" value={summary.length.toString()} color="var(--color-accent)" />
       </div>
 
@@ -87,7 +89,7 @@ export default function EnergyDashboard() {
       <div className="card">
         <div className="card-header">
           <h4><span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><AlertTriangle size={16} color="var(--color-primary)" />近期告警</span></h4>
-          {hasAlerts && <span className="badge badge--warning">{alerts.length} 条</span>}
+          {hasAlerts && <span className="badge badge--warning">{displayCount} 条</span>}
         </div>
         <div className="card-body" style={{ paddingBottom: 0 }}>
           <AlertPanel alerts={alerts.slice(0, 5)} />
@@ -95,7 +97,7 @@ export default function EnergyDashboard() {
             <div style={{ textAlign: "center", borderTop: "1px solid var(--color-border-light)" }}>
               <a href="/alert"
                 style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "8px 16px", fontSize: 12, color: "var(--color-primary)", textDecoration: "none", fontWeight: 500 }}>
-                查看全部 {alerts.length} 条 <ChevronRight size={14} />
+                查看全部 {displayCount} 条 <ChevronRight size={14} />
               </a>
             </div>
           )}

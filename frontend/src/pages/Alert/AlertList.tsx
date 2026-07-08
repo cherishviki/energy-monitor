@@ -9,6 +9,7 @@
   const [total, setTotal] = useState(0)
   const pageSize = 20
    const [loading, setLoading] = useState(true)
+   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
  
   const load = async () => {
      setLoading(true)
@@ -18,14 +19,46 @@
  
    useEffect(() => { load() }, [page])
  
-   const handleConfirm = async (id: number) => { await confirmAlert(id); load() }
+   const sortedAlerts = [...alerts].sort((a: any, b: any) => {
+     const order: Record<string, number> = { unconfirmed: 0, confirmed: 1, resolved: 2 }
+     return (order[a.status] || 0) - (order[b.status] || 0)
+   })
+ 
+  const allSelected = alerts.length > 0 && alerts.every(a => selectedIds.has(a.id))
+  const toggleSelect = (id: number) => {
+    const next = new Set(selectedIds)
+    if (next.has(id)) next.delete(id); else next.add(id)
+    setSelectedIds(next)
+  }
+  const toggleSelectAll = () => {
+    if (allSelected) setSelectedIds(new Set())
+    else setSelectedIds(new Set(alerts.map(a => a.id)))
+  }
+  const handleBatchConfirm = async () => {
+    await Promise.all(Array.from(selectedIds).map(id => confirmAlert(id)))
+    setSelectedIds(new Set()); load()
+  }
+  const handleBatchResolve = async () => {
+    await Promise.all(Array.from(selectedIds).map(id => resolveAlert(id)))
+    setSelectedIds(new Set()); load()
+  }
+
+  const handleConfirm = async (id: number) => { await confirmAlert(id); load() }
    const handleResolve = async (id: number) => { await resolveAlert(id); load() }
  
    if (loading) return <div style={{ padding: 24, textAlign: 'center', color: 'var(--color-text-muted)' }}>加载中...</div>
  
    return (
      <div>
-       <h3 className="page-heading">告警记录</h3>
+             <h3 className="page-heading">告警记录</h3>
+      {selectedIds.size > 0 && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12, padding: '8px 14px', background: 'var(--color-bg)', borderRadius: 'var(--radius-sm)' }}>
+          <span style={{ fontSize: 13, color: 'var(--color-text)' }}>已选择 {selectedIds.size} 条</span>
+          <button className="btn-primary" style={{ padding: '4px 14px', fontSize: 12 }} onClick={handleBatchConfirm}>批量确认</button>
+          <button className="btn-danger" style={{ padding: '4px 14px', fontSize: 12 }} onClick={handleBatchResolve}>批量解除</button>
+        </div>
+      )}
+
        <table className="data-table">
          <thead>
            <tr>
@@ -38,7 +71,7 @@
            </tr>
          </thead>
          <tbody>
-           {alerts.map((a) => (
+           {sortedAlerts.map((a) => (
              <tr key={a.id}>
                <td>{formatDateTime(a.alert_time)}</td>
                <td>{a.message}</td>
