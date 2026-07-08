@@ -37,7 +37,7 @@
  	var total int
  	r.db.QueryRow("SELECT COUNT(*) FROM alerts").Scan(&total)
  	offset := (page - 1) * pageSize
- 	rows, err := r.db.Query("SELECT id, rule_id, device_id, alert_time, actual_value, threshold_value, COALESCE(message,''), status, severity, confirmed_by, confirmed_at, resolved_at, COALESCE(resolution_note,'') FROM alerts ORDER BY CASE WHEN status='" + "unconfirmed'" + " THEN 0 ELSE 1 END, alert_time DESC LIMIT $1 OFFSET $2", pageSize, offset)
+ 	rows, err := r.db.Query("SELECT id, rule_id, device_id, alert_time, actual_value, threshold_value, COALESCE(message,''), status, severity, confirmed_by, confirmed_at, resolved_at, COALESCE(resolution_note,'') FROM alerts ORDER BY CASE WHEN status='unconfirmed' AND severity='critical' THEN 0 WHEN status='unconfirmed' THEN 1 ELSE 2 END, CASE WHEN status='unconfirmed' THEN alert_time END DESC, alert_time ASC LIMIT $1 OFFSET $2", pageSize, offset)
  	if err != nil {
  		return nil, 0, err
  	}
