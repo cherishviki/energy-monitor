@@ -37,7 +37,7 @@
  	var total int
  	r.db.QueryRow("SELECT COUNT(*) FROM alerts").Scan(&total)
  	offset := (page - 1) * pageSize
- 	rows, err := r.db.Query("SELECT id, rule_id, device_id, alert_time, actual_value, threshold_value, COALESCE(message,''), status, confirmed_by, confirmed_at, resolved_at, COALESCE(resolution_note,'') FROM alerts ORDER BY CASE WHEN status='" + "unconfirmed'" + " THEN 0 ELSE 1 END, alert_time DESC LIMIT $1 OFFSET $2", pageSize, offset)
+ 	rows, err := r.db.Query("SELECT id, rule_id, device_id, alert_time, actual_value, threshold_value, COALESCE(message,''), status, severity, confirmed_by, confirmed_at, resolved_at, COALESCE(resolution_note,'') FROM alerts ORDER BY CASE WHEN status='" + "unconfirmed'" + " THEN 0 ELSE 1 END, alert_time DESC LIMIT $1 OFFSET $2", pageSize, offset)
  	if err != nil {
  		return nil, 0, err
  	}
@@ -45,7 +45,7 @@
  	var alerts []model.Alert
  	for rows.Next() {
  		var a model.Alert
- 		if err := rows.Scan(&a.ID, &a.RuleID, &a.DeviceID, &a.AlertTime, &a.ActualValue, &a.ThresholdValue, &a.Message, &a.Status, &a.ConfirmedBy, &a.ConfirmedAt, &a.ResolvedAt, &a.ResolutionNote); err != nil {
+ 		if err := rows.Scan(&a.ID, &a.RuleID, &a.DeviceID, &a.AlertTime, &a.ActualValue, &a.ThresholdValue, &a.Message, &a.Status, &a.Severity, &a.ConfirmedBy, &a.ConfirmedAt, &a.ResolvedAt, &a.ResolutionNote); err != nil {
  			return nil, 0, err
  		}
  		alerts = append(alerts, a)

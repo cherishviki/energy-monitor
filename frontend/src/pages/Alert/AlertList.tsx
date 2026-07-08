@@ -76,8 +76,8 @@
                <td>{formatDateTime(a.alert_time)}</td>
                <td>{a.message}</td>
                <td style={{ textAlign: 'right' }}>{formatNumber(a.actual_value)}</td>
-               <td style={{ textAlign: 'center' }}>{ALERT_SEVERITY[a.severity] || a.severity}</td>
-               <td style={{ textAlign: 'center' }}>{a.status}</td>
+               <td style={{ textAlign: 'center' }}><span className={'badge ' + (a.severity === 'critical' ? 'badge--danger' : a.severity === 'warning' ? 'badge--warning' : 'badge--info')}>{ALERT_SEVERITY[a.severity] || a.severity}</span></td>
+               <td style={{ textAlign: 'center' }}><span className={'badge ' + (a.status === 'unconfirmed' ? 'badge--warning' : a.status === 'confirmed' ? 'badge--info' : 'badge--success')}>{a.status === 'unconfirmed' ? '未确认' : a.status === 'confirmed' ? '已确认' : '已解决'}</span></td>
                <td style={{ textAlign: 'center' }}>
                  {a.status === 'unconfirmed' && <button onClick={() => handleConfirm(a.id)} className="btn-secondary" style={{ padding: '2px 8px', fontSize: 12 }}>确认</button>}
                  <button onClick={() => handleResolve(a.id)} className="btn-danger" style={{ padding: '2px 8px', fontSize: 12 }}>解决</button>

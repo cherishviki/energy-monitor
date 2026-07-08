@@ -25,6 +25,7 @@
  	ThresholdValue float64    `json:"threshold_value"`
  	Message        string     `json:"message"`
  	Status         string     `json:"status"`
+	Severity        string     `json:"severity"`
  	ConfirmedBy    *int64     `json:"confirmed_by,omitempty"`
  	ConfirmedAt    *time.Time `json:"confirmed_at,omitempty"`
  	ResolvedAt     *time.Time `json:"resolved_at,omitempty"`
