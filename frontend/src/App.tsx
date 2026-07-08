@@ -29,9 +29,8 @@
          <Route index element={<Navigate to="/dashboard" replace />} />
          <Route path="dashboard" element={<EnergyDashboard />} />
          <Route path="analysis/multi-dim" element={<MultiDimAnalysis />} />
-         <Route path="analysis/trend" element={<TrendAnalysis />} />
-         $1
-          <Route path='analysis/ai' element={<AIInsights />} />
+        <Route path="analysis/trend" element={<TrendAnalysis />} />
+         <Route path='analysis/ai' element={<AIInsights />} />
          <Route path="alert" element={<AlertList />} />
          <Route path="alert/rules" element={<AlertRules />} />
          <Route path="report" element={<ReportList />} />
