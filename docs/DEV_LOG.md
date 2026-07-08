@@ -98,3 +98,13 @@ et/http 导入
 - 创建 migrations/006_seed_admin.sql，插入默认管理员用户
 - 用户名: admin / 密码: admin123
 - 密码已使用 bcrypt 哈希存储
+
+## 2026-07-08
+
+### 修复 - Dockerfile 改用 vendor 构建
+
+**问题**：Dockerfile 中同时存在 go mod download（联网下载）和 go build -mod=vendor（本地编译），两者矛盾。在中国的服务器上 go mod download 连接 proxy.golang.org 超时，构建卡在第5行。
+
+**修复**：删除 COPY go.mod + go mod download 步骤，直接用 COPY . . 复制全部代码（含 vendor 目录），通过 -mod=vendor 本地编译，构建不再需要联网。
+
+**验证**：GOPROXY=off go build -mod=vendor ./... 编译通过，无错误。
