@@ -1,4 +1,4 @@
-# 能源化工企业能耗监测与优化系统
+﻿# 能源化工企业能耗监测与优化系统
 
 能源化工企业能耗监测与优化系统，实现水、电、气等能源数据的实时采集、多维度统计分析、AI 驱动的异常识别与优化建议，以及自动化的报告生成能力。
 
@@ -16,7 +16,7 @@
 
 ## 目录结构
 
-`
+```
 energy-monitor/
 ├── backend/         # Go 后端服务
 ├── frontend/        # React 前端
@@ -27,40 +27,67 @@ energy-monitor/
 │   ├── TECHNICAL_PLAN.md   # 技术方案
 │   └── DEV_LOG.md          # 开发日志
 └── scripts/         # 辅助脚本
-`
+```
 
 ## 快速开始
 
+> **重要**：首次启动时，后端会自动执行 `backend/migrations/` 下的 SQL 迁移脚本，
+> 创建数据库表并插入默认管理员账号。
+
+**默认管理员账号**
+
+| 用户名 | 密码 |
+|--------|------|
+| admin  | admin123 |
+
 ### 开发环境
 
-`ash
+```bash
 # 克隆仓库
 git clone <repo-url>
 cd energy-monitor
 
 # 启动开发环境
 docker compose -f docker/development/docker-compose.yml up -d
-`
+```
 
 ### 本地开发
 
-`ash
+```bash
 # 后端
 cd backend
-go mod tidy
-go run cmd/server/main.go
+GOFLAGS=-mod=vendor go run cmd/server/main.go
 
 # 前端
 cd frontend
 npm install
 npm run dev
-`
+```
 
 ## 文档
 
 - [产品需求文档](docs/PRD.md)
 - [技术方案](docs/TECHNICAL_PLAN.md)
 - [开发日志](docs/DEV_LOG.md)
+
+## 常见问题
+
+### 登录提示"用户名或密码错误"
+
+1. 确认数据库连接正常（后端启动日志无 PostgreSQL 连接错误）
+2. 确认数据库密码与 `backend/config/config.yaml` 一致
+3. 使用默认账号 **admin / admin123** 登录
+4. 如果使用 Docker 部署，检查 `docker-compose.yml` 中的 `DB_PASSWORD` 环境变量
+   是否与 PostgreSQL 容器的 `POSTGRES_PASSWORD` 一致
+
+### 本地启动后数据库连接失败
+
+确保本地 PostgreSQL 已启动，并创建了对应的数据库和用户：
+
+```sql
+CREATE USER em_user WITH PASSWORD 'em_password';
+CREATE DATABASE energy_monitor OWNER em_user;
+```
 
 ## 分阶段计划
 

@@ -128,3 +128,24 @@ config.go now reads DB_HOST/DB_PORT/REDIS_HOST env vars; docker-compose passes D
 postgres.go: add retry loop (up to 30 attempts, 2s interval)
 main.go: exit with Fatal if DB unavailable (Docker auto-restarts)
 docker-compose: add healthcheck to postgres, condition: service_healthy
+
+## 2026-07-08
+
+### Fix - SQL migrations never executed (root cause of login failure)
+
+**Problem**: The users table was never created and the admin user was never seeded,
+because the SQL files in backend/migrations/ were never executed at startup.
+Every login attempt failed with "invalid username or password".
+
+**Fix**:
+- Created backend/migrations/embed.go: embeds all .sql files into the Go binary
+  using Go 1.16 embed directive
+- Created pkg/database/migrator.go: reads embedded SQL files sorted by name,
+  executes each one in order
+- Modified main.go: calls RunMigrations immediately after DB connection
+- Modified config.go: added DB_USER / DB_PASSWORD environment variable overrides
+- Modified docker-compose.yml: passes DB_USER and DB_PASSWORD to backend container
+
+**Scope**: All database-dependent features (login, devices, energy, alerts, etc.)
+
+**Verification**: go build ./... and go vet ./... pass
