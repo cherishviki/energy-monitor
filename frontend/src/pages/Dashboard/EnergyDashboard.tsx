@@ -6,21 +6,29 @@ import { getEnergySummary, getEnergyTypes } from '../../services/energy'
 import { getActiveAlerts } from '../../services/alert'
 import AlertPanel from '../../components/Alert/AlertPanel'
 import StatCard from '../../components/Common/StatCard'
-import type { EnergyType } from '../../types/energy'
-import { ENERGY_LABELS, ENERGY_COLORS } from '../../utils/constants'
+import { ENERGY_LABELS } from '../../utils/constants'
 
 export default function EnergyDashboard() {
   const [summary, setSummary] = useState<{ energy_type: string; total_value: number; unit: string }[]>([])
-  const [types, setTypes] = useState<EnergyType[]>([])
-  const [alerts, setAlerts] = useState([])
+  const [types, setTypes] = useState<any[]>([])
+  const [alerts, setAlerts] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    Promise.all([
-      getEnergySummary().then((r) => setSummary(r.data || [])),
-      getEnergyTypes().then((r) => setTypes(r.data || [])),
-      getActiveAlerts().then((r) => setAlerts(r.data || [])),
-    ]).finally(() => setLoading(false))
+    const load = async () => {
+      try {
+        const [sr, tr, ar] = await Promise.all([
+          getEnergySummary(), getEnergyTypes(), getActiveAlerts()
+        ])
+        setSummary(sr.data || [])
+        setTypes(tr.data || [])
+        setAlerts(ar.data || [])
+      } catch {}
+      setLoading(false)
+    }
+    load()
+    const interval = setInterval(load, 30000)
+    return () => clearInterval(interval)
   }, [])
 
   const total = summary.reduce((s, i) => s + i.total_value, 0)
@@ -48,9 +56,17 @@ export default function EnergyDashboard() {
 
   return (
     <div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-lg)' }}>
+        <h3 className="page-heading" style={{ margin: 0 }}>能耗总览看板</h3>
+        <span style={{ fontSize: 12, color: 'var(--color-text-muted)', display: 'flex', alignItems: 'center', gap: 6 }}>
+          <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--color-success)', display: 'inline-block', animation: 'pulse-glow 2s ease-in-out infinite' }} />
+          实时更新（30秒）
+        </span>
+      </div>
+
       <div className="grid-4" style={{ marginBottom: 'var(--space-lg)' }}>
         <StatCard icon={<Zap size={20} />} label="总能耗" value={total.toFixed(2)} color="var(--color-primary)" />
-        <StatCard icon={<Monitor size={20} />} label="监测设备" value={types.length.toString()} color="var(--color-info)" change={{ value: '12 在线', positive: true }} />
+        <StatCard icon={<Monitor size={20} />} label="监测设备" value={types.length.toString()} color="var(--color-info)" />
         <StatCard icon={<Bell size={20} />} label="活跃告警" value={alerts.length.toString()} color={hasAlerts ? 'var(--color-danger)' : 'var(--color-success)'} change={alertChange} />
         <StatCard icon={<Activity size={20} />} label="能源类型" value={summary.length.toString()} color="var(--color-accent)" />
       </div>
