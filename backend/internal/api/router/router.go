@@ -69,7 +69,6 @@ func Setup(r *gin.Engine, cfg *config.Config, pgRepo *postgres.AllRepos, tdRepo 
 			protected.POST("/reports/generate", reportH.Generate)
 
 			protected.GET("/ai/anomaly/current", aiH.AnomalyCurrent)
-			protected.GET("/ai/recommend", aiH.RecommendPlan)
 			protected.GET("/ai/efficiency", aiH.EfficiencyScore)
 			protected.GET("/ai/forecast", aiH.Forecast)
 			protected.GET("/ai/recommend", aiH.RecommendPlan)

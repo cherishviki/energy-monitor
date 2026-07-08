@@ -17,17 +17,13 @@ interface MenuItem {
 const allMenuItems: MenuItem[] = [
   { path: '/dashboard', label: '能耗看板', icon: <LayoutDashboard size={18} />, roles: [1, 2, 3, 4] },
   { path: '/analysis/multi-dim', label: '多维分析', icon: <BarChart3 size={18} />, roles: [1, 2, 3] },
-  { path: '/analysis/ai', label: 'AI 智能分析', icon: <Brain size={18} />, roles: [1, 2] },
   { path: '/analysis/trend', label: '趋势分析', icon: <TrendingUp size={18} />, roles: [1, 2, 3] },
-  { path: '/analysis/ai', label: 'AI 智能分析', icon: <Brain size={18} />, roles: [1, 2] },
   { path: '/analysis/benchmark', label: '标杆对标', icon: <Target size={18} />, roles: [1, 2, 3] },
   { path: '/analysis/ai', label: 'AI 智能分析', icon: <Brain size={18} />, roles: [1, 2] },
   { path: '/alert', label: '告警管理', icon: <Bell size={18} />, roles: [1, 2, 3] },
-  { path: '/analysis/ai', label: 'AI 智能分析', icon: <Brain size={18} />, roles: [1, 2] },
   { path: '/alert/rules', label: '告警规则', icon: <Shield size={18} />, roles: [1, 2] },
   { path: '/report', label: '报告管理', icon: <FileText size={18} />, roles: [1, 2, 3, 4] },
   { path: '/device', label: '设备管理', icon: <Cpu size={18} />, roles: [1, 2, 3] },
-  { path: '/analysis/ai', label: 'AI 智能分析', icon: <Brain size={18} />, roles: [1, 2] },
   { path: '/settings/users', label: '用户管理', icon: <Users size={18} />, roles: [1] },
   { path: '/settings/lines', label: '产线班组', icon: <Factory size={18} />, roles: [1, 2] },
   { path: '/settings/kpi', label: 'KPI管理', icon: <Gauge size={18} />, roles: [1, 2] },
@@ -112,4 +108,5 @@ export default function Sidebar() {
     </aside>
   )
 }
+
 
