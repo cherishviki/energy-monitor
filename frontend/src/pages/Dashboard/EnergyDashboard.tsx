@@ -1,5 +1,5 @@
 ﻿import { useEffect, useState } from 'react'
-import { Activity, Monitor, Bell, Zap, AlertTriangle } from 'lucide-react'
+import { Activity, Monitor, Bell, Zap, AlertTriangle, ChevronRight } from 'lucide-react'
 import EnergyPieChart from '../../components/Charts/EnergyPieChart'
 import EnergyBarChart from '../../components/Charts/EnergyBarChart'
 import { getEnergySummary, getEnergyTypes } from '../../services/energy'
@@ -84,10 +84,20 @@ export default function EnergyDashboard() {
 
       <div className="card">
         <div className="card-header">
-          <h4><span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><AlertTriangle size={16} color="var(--color-warning)" />近期告警</span></h4>
+          <h4><span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><AlertTriangle size={16} color="var(--color-primary)" />近期告警</span></h4>
           {hasAlerts && <span className="badge badge--warning">{alerts.length} 条</span>}
         </div>
-        <div className="card-body"><AlertPanel alerts={alerts} /></div>
+        <div className="card-body" style={{ paddingBottom: 0 }}>
+          <AlertPanel alerts={alerts.slice(0, 5)} />
+          {alerts.length > 5 && (
+            <div style={{ textAlign: "center", borderTop: "1px solid var(--color-border-light)" }}>
+              <a href="/alert"
+                style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "8px 16px", fontSize: 12, color: "var(--color-primary)", textDecoration: "none", fontWeight: 500 }}>
+                查看全部 {alerts.length} 条 <ChevronRight size={14} />
+              </a>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   )

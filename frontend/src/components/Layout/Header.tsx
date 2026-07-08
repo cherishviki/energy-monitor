@@ -54,7 +54,7 @@ export default function Header() {
       <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
         <div style={{
           display: 'flex', alignItems: 'center', gap: 6,
-          fontSize: 13, color: 'var(--color-text-secondary)',
+          fontSize: 13, color: 'var(--color-primary)',
         }}>
           <Clock size={14} />
           <span>{time.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}</span>
@@ -81,7 +81,7 @@ export default function Header() {
           style={{
             display: 'flex', alignItems: 'center', gap: 6,
             background: 'none', border: '1px solid transparent',
-            color: 'var(--color-text-secondary)', fontSize: 13,
+            color: 'var(--color-primary)', fontSize: 13,
             padding: '6px 12px', borderRadius: 6,
             cursor: 'pointer', transition: 'all 0.15s',
           }}>
