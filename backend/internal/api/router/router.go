@@ -34,13 +34,14 @@ func Setup(r *gin.Engine, cfg *config.Config, pgRepo *postgres.AllRepos, tdRepo 
 	prodH := handler.NewProductionHandler(prodSvc)
 	kpiH := handler.NewKpiHandler(kpiSvc)
 	reportH := handler.NewReportHandler(reportSvc)
-	aiH := handler.NewAIHandler()
+	aiH := handler.NewAIHandler(pgDB)
 	_ = tdRepo
 
 	api := r.Group("/api/v1")
 	{
 		auth := api.Group("/auth")
 		auth.POST("/login", authH.Login)
+		auth.POST("/apply", authH.Apply)
 		auth.POST("/refresh", authH.Login)
 
 		protected := api.Group("")
@@ -68,8 +69,10 @@ func Setup(r *gin.Engine, cfg *config.Config, pgRepo *postgres.AllRepos, tdRepo 
 			protected.POST("/reports/generate", reportH.Generate)
 
 			protected.GET("/ai/anomaly/current", aiH.AnomalyCurrent)
-			protected.GET("/ai/schedule/result/:task_id", aiH.ScheduleOptimize)
-			protected.GET("/ai/recommend/cases", aiH.RecommendPlan)
+			protected.GET("/ai/recommend", aiH.RecommendPlan)
+			protected.GET("/ai/efficiency", aiH.EfficiencyScore)
+			protected.GET("/ai/forecast", aiH.Forecast)
+			protected.GET("/ai/recommend", aiH.RecommendPlan)
 
 			protected.GET("/devices", deviceH.List)
 			protected.GET("/devices/:id", deviceH.Get)
@@ -85,7 +88,6 @@ func Setup(r *gin.Engine, cfg *config.Config, pgRepo *postgres.AllRepos, tdRepo 
 				mgr.POST("/production/teams", prodH.CreateTeam)
 				mgr.POST("/production/bind", prodH.BindLineTeam)
 				mgr.POST("/kpi", kpiH.Create)
-				mgr.POST("/ai/schedule/optimize", aiH.ScheduleOptimize)
 				mgr.POST("/ai/recommend/plan", aiH.RecommendPlan)
 			}
 
@@ -96,6 +98,9 @@ func Setup(r *gin.Engine, cfg *config.Config, pgRepo *postgres.AllRepos, tdRepo 
 				admin.POST("/users", userH.Create)
 				admin.DELETE("/users/:id", userH.Delete)
 				admin.DELETE("/devices/:id", deviceH.Delete)
+				admin.GET("/users/applications", userH.ListApplications)
+				admin.POST("/users/applications/:id/approve", userH.ApproveApplication)
+				admin.POST("/users/applications/:id/reject", userH.RejectApplication)
 			}
 		}
 	}

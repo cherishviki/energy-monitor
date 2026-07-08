@@ -1,4 +1,4 @@
- import { Routes, Route, Navigate } from 'react-router-dom'
+﻿ import { Routes, Route, Navigate } from 'react-router-dom'
  import { MainLayout } from './components/Layout/MainLayout'
  import Login from './pages/Login/Login'
  import EnergyDashboard from './pages/Dashboard/EnergyDashboard'
@@ -12,7 +12,8 @@
  import ProductionLines from './pages/Settings/ProductionLines'
  import KpiManagement from './pages/Settings/KpiManagement'
  import DeviceConfig from './pages/Device/DeviceConfig'
- import Benchmark from './pages/Analysis/Benchmark'
+ import AIInsights from './pages/Analysis/AIInsights'
+import Benchmark from './pages/Analysis/Benchmark'
  import { useAuthStore } from './store/authStore'
  
  function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -30,7 +31,8 @@
          <Route path="dashboard" element={<EnergyDashboard />} />
          <Route path="analysis/multi-dim" element={<MultiDimAnalysis />} />
          <Route path="analysis/trend" element={<TrendAnalysis />} />
-         <Route path="analysis/benchmark" element={<Benchmark />} />
+         $1
+          <Route path='analysis/ai' element={<AIInsights />} />
          <Route path="alert" element={<AlertList />} />
          <Route path="alert/rules" element={<AlertRules />} />
          <Route path="report" element={<ReportList />} />
@@ -43,3 +45,4 @@
      </Routes>
    )
  }
+
