@@ -38,7 +38,7 @@ export default function Login() {
     try {
       await applyAccount({ username: appName, real_name: appReal, phone: appPhone, email: appEmail })
       setMode('done')
-    } catch { setError('申请失败，用户名可能已被占用') }
+    } catch (err: any) { setError(err?.response?.data?.message || err?.message || '申请失败') }
     finally { setLoading(false) }
   }
 

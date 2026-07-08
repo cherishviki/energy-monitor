@@ -126,3 +126,12 @@ func (r *UserRepo) UpdateRole(id, roleID int64) error {
 	return err
 }
 
+func (r *UserRepo) FindPendingApplication(username string) (*model.AccountApplication, error) {
+	a := &model.AccountApplication{}
+	err := r.db.QueryRow("SELECT id, username, COALESCE(real_name,''), COALESCE(phone,''), COALESCE(email,''), status, COALESCE(remark,''), processed_by, processed_at, created_at FROM account_applications WHERE username=$1 AND status='pending'", username).
+		Scan(&a.ID, &a.Username, &a.RealName, &a.Phone, &a.Email, &a.Status, &a.Remark, &a.ProcessedBy, &a.ProcessedAt, &a.CreatedAt)
+	if err != nil {
+		return nil, err
+	}
+	return a, nil
+}

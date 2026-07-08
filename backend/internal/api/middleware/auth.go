@@ -47,7 +47,7 @@
  func AdminRequired() gin.HandlerFunc {
  	return func(c *gin.Context) {
  		roleID, _ := c.Get("role_id")
- 		if roleID != 1 {
+ 		if roleID != int64(1) {
  			c.JSON(http.StatusForbidden, gin.H{"code": 1003, "message": "admin role required"})
  			c.Abort()
  			return
