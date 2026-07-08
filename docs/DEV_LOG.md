@@ -149,3 +149,37 @@ Every login attempt failed with "invalid username or password".
 **Scope**: All database-dependent features (login, devices, energy, alerts, etc.)
 
 **Verification**: go build ./... and go vet ./... pass
+
+## 2026-07-08
+
+### Feat - 前端全面美化和设计系统重构
+
+**目标**：为工业能耗监测系统建立专属视觉设计系统，摆脱模板化 UI。
+
+**设计思路**：
+- "控制室"工业风：深色导航栏 + 翠绿色能源脉冲条 + 干净的功能区
+- 定制设计令牌系统（CSS 变量）：色彩、排版、间距、卡片样式
+- 签名元素：侧边栏顶部带动画的能量脉冲横条
+
+**具体修改**：
+- 安装 lucide-react 图标库，所有 emoji 图标替换为专业 SVG 图标
+- 创建 src/styles/tokens.css：17 个设计令牌变量（色彩、字体、间距、阴影等）
+- 创建 src/styles/global.css：20+ 个 CSS 工具类（卡片、表格、表单、徽章、按钮等）
+- 更新 index.html：接入 Google Fonts（Inter + JetBrains Mono）
+
+**组件重写**：
+- Login.tsx：工业风渐变背景、脉冲光效、图标前缀输入框、密码显隐、加载状态
+- Sidebar.tsx：能量脉冲动画条、lucide 图标、活动指示条（绿色左侧边框可折叠）
+- Header.tsx：自动更新时间、用户头像圆形徽章、面包屑导航
+- MainLayout.tsx：fade-in 入场动画
+- EnergyDashboard.tsx：重写统计卡片（StatCard 组件）、ECharts 卡片容器
+- StatCard.tsx：新建通用统计卡片组件，支持图标、颜色、变化指示
+- AlertPanel.tsx：严重级别圆点指示器、悬停阴影、徽章样式
+- DataTable.tsx：使用全局 data-table CSS 类
+
+**统一样式适配**（批量更新 11 个页面）：
+- 使用 page-heading / card / data-table / btn-primary / form-input 等 CSS 类
+- 使用 badge / tab-bar / pagination 等工具类
+- 替换所有内联样式为设计令牌变量
+
+**验证**：tsc --noEmit 通过，vite build 构建成功（7.45s，1.3MB JS + 7.2KB CSS）

@@ -7,8 +7,8 @@
  
    return (
      <div>
-       <h3 style={{ marginBottom: 16 }}>标杆对标</h3>
-       <table style={{ width: '100%', borderCollapse: 'collapse', background: '#fff', borderRadius: 4 }}>
+       <h3 className="page-heading">标杆对标</h3>
+       <table className="data-table">
          <thead>
            <tr style={{ background: '#f8f9fa', borderBottom: '2px solid #e0e0e0' }}>
              <th style={{ padding: '10px 12px', textAlign: 'left', fontSize: 13, color: '#666' }}>指标</th>

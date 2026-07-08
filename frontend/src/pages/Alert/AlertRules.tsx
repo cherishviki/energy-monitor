@@ -22,7 +22,7 @@
      <div>
        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
          <h3>告警规则</h3>
-         <button onClick={() => setShowForm(!showForm)} style={{ padding: '6px 16px', background: '#1A5276', color: '#fff', border: 'none', borderRadius: 4, cursor: 'pointer' }}>
+         <button onClick={() => setShowForm(!showForm)} className="btn-primary">
            {showForm ? '取消' : '新建规则'}
          </button>
        </div>
@@ -43,7 +43,7 @@
          </div>
        )}
  
-       <table style={{ width: '100%', borderCollapse: 'collapse', background: '#fff', borderRadius: 4 }}>
+       <table className="data-table">
          <thead>
            <tr style={{ background: '#f8f9fa', borderBottom: '2px solid #e0e0e0' }}>
              <th style={{ padding: '10px 12px', textAlign: 'left', fontSize: 13, color: '#666' }}>规则名称</th>

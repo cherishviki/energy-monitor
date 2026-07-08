@@ -13,7 +13,7 @@
  
    return (
      <div>
-       <h3 style={{ marginBottom: 16 }}>趋势分析</h3>
+       <h3 className="page-heading">趋势分析</h3>
        <div style={{ marginBottom: 16 }}>
          <DateRangePicker start={start} end={end} onChange={(s, e) => { setStart(s); setEnd(e) }} />
        </div>

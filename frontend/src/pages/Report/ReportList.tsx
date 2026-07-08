@@ -1,74 +1,102 @@
- import { useEffect, useState } from 'react'
- import { getReports, generateReport } from '../../services/report'
- import { formatDateTime } from '../../utils/format'
- 
- export default function ReportList() {
-   const [reports, setReports] = useState<any[]>([])
-   const [showForm, setShowForm] = useState(false)
-   const [form, setForm] = useState({ report_name: '', report_type: 'monthly', period_start: '', period_end: '', file_format: 'pdf' })
- 
-   const load = async () => {
-     try { const r = await getReports(); setReports(r.data || []) } catch {}
-   }
-   useEffect(() => { load() }, [])
- 
-   const handleGenerate = async () => {
-     await generateReport(form)
-     setShowForm(false)
-     setForm({ report_name: '', report_type: 'monthly', period_start: '', period_end: '', file_format: 'pdf' })
-     load()
-   }
- 
-   return (
-     <div>
-       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
-         <h3>报告管理</h3>
-         <button onClick={() => setShowForm(!showForm)} style={{ padding: '6px 16px', background: '#1A5276', color: '#fff', border: 'none', borderRadius: 4, cursor: 'pointer' }}>
-           {showForm ? '取消' : '生成报告'}
-         </button>
-       </div>
- 
-       {showForm && (
-         <div style={{ background: '#fff', padding: 16, borderRadius: 4, marginBottom: 16, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-           <input placeholder="报告名称" value={form.report_name} onChange={(e) => setForm({ ...form, report_name: e.target.value })}
-             style={{ padding: '6px 12px', border: '1px solid #d0d0d0', borderRadius: 4, fontSize: 13 }} />
-           <input type="date" value={form.period_start} onChange={(e) => setForm({ ...form, period_start: e.target.value })}
-             style={{ padding: '6px 12px', border: '1px solid #d0d0d0', borderRadius: 4, fontSize: 13 }} />
-           <input type="date" value={form.period_end} onChange={(e) => setForm({ ...form, period_end: e.target.value })}
-             style={{ padding: '6px 12px', border: '1px solid #d0d0d0', borderRadius: 4, fontSize: 13 }} />
-           <select value={form.file_format} onChange={(e) => setForm({ ...form, file_format: e.target.value })}
-             style={{ padding: '6px 12px', border: '1px solid #d0d0d0', borderRadius: 4, fontSize: 13 }}>
-             <option value="pdf">PDF</option>
-             <option value="docx">Word</option>
-           </select>
-           <button onClick={handleGenerate} style={{ padding: '6px 16px', background: '#27AE60', color: '#fff', border: 'none', borderRadius: 4, cursor: 'pointer' }}>
-             生成
-           </button>
-         </div>
-       )}
- 
-       <table style={{ width: '100%', borderCollapse: 'collapse', background: '#fff', borderRadius: 4 }}>
-         <thead>
-           <tr style={{ background: '#f8f9fa', borderBottom: '2px solid #e0e0e0' }}>
-             <th style={{ padding: '10px 12px', textAlign: 'left', fontSize: 13, color: '#666' }}>报告名称</th>
-             <th style={{ padding: '10px 12px', textAlign: 'left', fontSize: 13, color: '#666' }}>类型</th>
-             <th style={{ padding: '10px 12px', textAlign: 'left', fontSize: 13, color: '#666' }}>期间</th>
-             <th style={{ padding: '10px 12px', textAlign: 'center', fontSize: 13, color: '#666' }}>状态</th>
-             <th style={{ padding: '10px 12px', textAlign: 'right', fontSize: 13, color: '#666' }}>生成时间</th>
-           </tr>
-         </thead>
-         <tbody>
-           {reports.map((r) => (
-             <tr key={r.id} style={{ borderBottom: '1px solid #f0f0f0' }}>
-               <td style={{ padding: '8px 12px', fontSize: 13 }}>{r.report_name}</td>
-               <td style={{ padding: '8px 12px', fontSize: 13 }}>{r.report_type}</td>
-               <td style={{ padding: '8px 12px', fontSize: 13 }}>{r.period_start} ~ {r.period_end}</td>
-               <td style={{ padding: '8px 12px', fontSize: 13, textAlign: 'center' }}>{r.status}</td>
-               <td style={{ padding: '8px 12px', fontSize: 13, textAlign: 'right' }}>{formatDateTime(r.created_at)}</td>
-             </tr>
-           ))}
-         </tbody>
-       </table>
-     </div>
-   )
- }
+﻿import { useEffect, useState } from 'react'
+import { getReports, generateReport } from '../../services/report'
+import { formatDateTime } from '../../utils/format'
+import { FileText, Plus, X } from 'lucide-react'
+
+export default function ReportList() {
+  const [reports, setReports] = useState<any[]>([])
+  const [showForm, setShowForm] = useState(false)
+  const [form, setForm] = useState({ report_name: '', report_type: 'monthly', period_start: '', period_end: '', file_format: 'pdf' })
+
+  const load = async () => {
+    try { const r = await getReports(); setReports(r.data || []) } catch {}
+  }
+  useEffect(() => { load() }, [])
+
+  const handleGenerate = async () => {
+    await generateReport(form)
+    setShowForm(false)
+    setForm({ report_name: '', report_type: 'monthly', period_start: '', period_end: '', file_format: 'pdf' })
+    load()
+  }
+
+  return (
+    <div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-lg)' }}>
+        <h3 className="page-heading" style={{ margin: 0 }}>报告管理</h3>
+        <button onClick={() => setShowForm(!showForm)} className="btn-primary">
+          {showForm ? <><X size={16} /> 取消</> : <><Plus size={16} /> 生成报告</>}
+        </button>
+      </div>
+
+      {showForm && (
+        <div className="card" style={{ marginBottom: 'var(--space-lg)' }}>
+          <div className="card-body" style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+            <div className="form-group" style={{ margin: 0, flex: '1 1 160px' }}>
+              <label className="form-label">报告名称</label>
+              <input className="form-input" placeholder="报告名称" value={form.report_name}
+                onChange={(e) => setForm({ ...form, report_name: e.target.value })} />
+            </div>
+            <div className="form-group" style={{ margin: 0 }}>
+              <label className="form-label">开始日期</label>
+              <input type="date" className="form-input" value={form.period_start}
+                onChange={(e) => setForm({ ...form, period_start: e.target.value })} />
+            </div>
+            <div className="form-group" style={{ margin: 0 }}>
+              <label className="form-label">结束日期</label>
+              <input type="date" className="form-input" value={form.period_end}
+                onChange={(e) => setForm({ ...form, period_end: e.target.value })} />
+            </div>
+            <div className="form-group" style={{ margin: 0 }}>
+              <label className="form-label">格式</label>
+              <select className="form-input" value={form.file_format}
+                onChange={(e) => setForm({ ...form, file_format: e.target.value })}>
+                <option value="pdf">PDF</option>
+                <option value="xlsx">Excel</option>
+                <option value="csv">CSV</option>
+              </select>
+            </div>
+            <button onClick={handleGenerate} className="btn-primary" style={{ marginBottom: 1 }}>
+              <FileText size={16} /> 生成
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="card">
+        <div className="card-body" style={{ padding: 0 }}>
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>报告名称</th>
+                <th>类型</th>
+                <th>期间</th>
+                <th style={{ textAlign: 'center' }}>状态</th>
+                <th style={{ textAlign: 'right' }}>生成时间</th>
+              </tr>
+            </thead>
+            <tbody>
+              {reports.length === 0 ? (
+                <tr><td colSpan={5} style={{ textAlign: 'center', padding: 32, color: 'var(--color-text-muted)' }}>暂无报告</td></tr>
+              ) : (
+                reports.map((r) => (
+                  <tr key={r.id}>
+                    <td>{r.report_name}</td>
+                    <td>{r.report_type}</td>
+                    <td>{r.period_start} ~ {r.period_end}</td>
+                    <td style={{ textAlign: 'center' }}>
+                      <span className={'badge ' + (r.status === 'completed' ? 'badge--success' : r.status === 'failed' ? 'badge--danger' : 'badge--info')}>
+                        {r.status}
+                      </span>
+                    </td>
+                    <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: 12 }}>{formatDateTime(r.created_at)}</td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  )
+}

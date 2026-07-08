@@ -12,7 +12,7 @@
  
    return (
      <div>
-       <h3 style={{ marginBottom: 16 }}>产线班组管理</h3>
+       <h3 className="page-heading">产线班组管理</h3>
        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
          <div style={{ background: '#fff', borderRadius: 4, padding: 16 }}>
            <h4 style={{ marginBottom: 12, fontSize: 14 }}>产线列表</h4>

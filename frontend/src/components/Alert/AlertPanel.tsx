@@ -1,45 +1,74 @@
- interface Alert {
-   id: number
-   device_id: number
-   alert_time: string
-   actual_value: number
-   message: string
-   severity: string
-   status: string
- }
- 
- interface Props {
-   alerts: Alert[]
-   onConfirm?: (id: number) => void
-   onResolve?: (id: number) => void
- }
- 
- export default function AlertPanel({ alerts, onConfirm, onResolve }: Props) {
-   const sevColor: Record<string, string> = { info: '#3498DB', warning: '#F39C12', critical: '#E74C3C' }
- 
-   return (
-     <div>
-       {alerts.length === 0 ? (
-         <div style={{ padding: 24, textAlign: 'center', color: '#999' }}>暂无告警</div>
-       ) : (
-         alerts.map((a) => (
-           <div key={a.id} style={{
-             padding: '10px 12px', marginBottom: 8, background: '#fff',
-             borderLeft: `4px solid ${sevColor[a.severity] || '#999'}`,
-             borderRadius: 4, fontSize: 13,
-           }}>
-             <div style={{ fontWeight: 600, marginBottom: 4 }}>{a.message}</div>
-             <div style={{ color: '#666', fontSize: 12 }}>
-               设备 #{a.device_id} | {a.alert_time} | 值: {a.actual_value}
-             </div>
-             {a.status === 'unconfirmed' && onConfirm && (
-               <button onClick={() => onConfirm(a.id)} style={{ marginTop: 6, padding: '2px 8px', fontSize: 12, cursor: 'pointer' }}>
-                 确认
-               </button>
-             )}
-           </div>
-         ))
-       )}
-     </div>
-   )
- }
+﻿interface Alert {
+  id: number
+  device_id: number
+  alert_time: string
+  actual_value: number
+  message: string
+  severity: string
+  status: string
+}
+
+interface Props {
+  alerts: Alert[]
+  onConfirm?: (id: number) => void
+  onResolve?: (id: number) => void
+}
+
+const sevConfig: Record<string, { label: string; className: string; dot: string }> = {
+  info: { label: '信息', className: 'badge--info', dot: '#3B82F6' },
+  warning: { label: '警告', className: 'badge--warning', dot: '#F59E0B' },
+  critical: { label: '严重', className: 'badge--danger', dot: '#EF4444' },
+}
+
+export default function AlertPanel({ alerts, onConfirm, onResolve }: Props) {
+  if (alerts.length === 0) {
+    return <div className="empty-state"><p>暂无告警</p></div>
+  }
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      {alerts.map((a) => {
+        const cfg = sevConfig[a.severity] || sevConfig.info
+        return (
+          <div key={a.id} style={{
+            display: 'flex', alignItems: 'flex-start', gap: 12,
+            padding: '12px 14px',
+            background: 'var(--color-surface)',
+            border: '1px solid var(--color-border-light)',
+            borderLeft: '3px solid ' + cfg.dot,
+            borderRadius: 'var(--radius-sm)',
+            transition: 'box-shadow 0.15s',
+          }}
+            onMouseEnter={(e) => (e.currentTarget.style.boxShadow = 'var(--card-shadow-hover)')}
+            onMouseLeave={(e) => (e.currentTarget.style.boxShadow = 'none')}
+          >
+            <div style={{ width: 8, height: 8, borderRadius: '50%', background: cfg.dot, marginTop: 5, flexShrink: 0 }} />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                <span style={{ fontWeight: 600, fontSize: 13, color: 'var(--color-text)' }}>{a.message}</span>
+                <span className={'badge ' + cfg.className} style={{ lineHeight: 1.4 }}>{cfg.label}</span>
+              </div>
+              <div style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>
+                设备 #{a.device_id} · {a.alert_time} · 值: {a.actual_value}
+              </div>
+            </div>
+            {(a.status === 'unconfirmed' || a.status === 'confirmed') && (
+              <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+                {a.status === 'unconfirmed' && onConfirm && (
+                  <button onClick={() => onConfirm(a.id)} className="btn-secondary" style={{ padding: '3px 10px', fontSize: 12 }}>
+                    确认
+                  </button>
+                )}
+                {onResolve && (
+                  <button onClick={() => onResolve(a.id)} className="btn-primary" style={{ padding: '3px 10px', fontSize: 12 }}>
+                    解除
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
+}

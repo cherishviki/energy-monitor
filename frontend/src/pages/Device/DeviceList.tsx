@@ -21,7 +21,7 @@
        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
          <h3>设备管理</h3>
        </div>
-       <table style={{ width: '100%', borderCollapse: 'collapse', background: '#fff', borderRadius: 4 }}>
+       <table className="data-table">
          <thead>
            <tr style={{ background: '#f8f9fa', borderBottom: '2px solid #e0e0e0' }}>
              <th style={{ padding: '10px 12px', textAlign: 'left', fontSize: 13, color: '#666' }}>设备名称</th>

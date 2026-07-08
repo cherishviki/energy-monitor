@@ -22,22 +22,22 @@
      <div>
        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
          <h3>KPI 管理</h3>
-         <button onClick={() => setShowForm(!showForm)} style={{ padding: '6px 16px', background: '#1A5276', color: '#fff', border: 'none', borderRadius: 4, cursor: 'pointer' }}>
+         <button onClick={() => setShowForm(!showForm)} className="btn-primary">
            新建 KPI
          </button>
        </div>
        {showForm && (
          <div style={{ background: '#fff', padding: 16, borderRadius: 4, marginBottom: 16, display: 'flex', gap: 8 }}>
            <input placeholder="目标月份 (2026-07)" value={form.target_period} onChange={(e) => setForm({ ...form, target_period: e.target.value })}
-             style={{ padding: '6px 12px', border: '1px solid #d0d0d0', borderRadius: 4, fontSize: 13 }} />
+             className="form-input" />
            <input type="number" placeholder="目标值" value={form.target_value} onChange={(e) => setForm({ ...form, target_value: Number(e.target.value) })}
-             style={{ padding: '6px 12px', border: '1px solid #d0d0d0', borderRadius: 4, fontSize: 13 }} />
+             className="form-input" />
            <button onClick={handleCreate} style={{ padding: '6px 16px', background: '#27AE60', color: '#fff', border: 'none', borderRadius: 4, cursor: 'pointer' }}>
              保存
            </button>
          </div>
        )}
-       <table style={{ width: '100%', borderCollapse: 'collapse', background: '#fff', borderRadius: 4 }}>
+       <table className="data-table">
          <thead>
            <tr style={{ background: '#f8f9fa', borderBottom: '2px solid #e0e0e0' }}>
              <th style={{ padding: '10px 12px', textAlign: 'left', fontSize: 13, color: '#666' }}>周期</th>
