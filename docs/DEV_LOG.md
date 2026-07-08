@@ -78,3 +78,15 @@
 - 修正 TDengine 镜像标签 tdengine/tdengine:3.0 -> tdengine/tdengine:3.3.1.0（原标签不存在）
 - 注意：Docker Hub 镜像拉取需要网络连接，当前环境无互联网访问
 
+
+## 2026-07-08
+
+### 修复 - Docker 构建编译错误
+
+**修复内容**：
+- 移除 uth_handler.go 中未使用的 
+et/http 导入
+- 将 ll_repos.go 从错误的 epository/postgres/ 移动到正确的 internal/repository/postgres/ 目录
+- 删除残留的空目录 epository/
+- 验证：go build ./... 通过，无编译错误
+
