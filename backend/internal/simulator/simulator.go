@@ -149,9 +149,9 @@ func simulateTick(db *sql.DB) {
 			// Also write alert to database
 			if db != nil {
 				_, err := db.Exec(
-					`INSERT INTO alerts (rule_id, device_id, alert_time, actual_value, threshold_value, status)
-					 VALUES($1,$2,NOW(),$3,$4,$5)`,
-					1, alert.DeviceID, alert.Actual, alert.Threshold, "unconfirmed")
+ 					`INSERT INTO alerts (rule_id, device_id, alert_time, actual_value, threshold_value, status, severity, message)
+ 					 VALUES($1,$2,NOW(),$3,$4,$5,$6,$7)`,
+ 					1, alert.DeviceID, alert.Actual, alert.Threshold, "unconfirmed", alert.Severity, alert.Message)
 				if err != nil {
 					logger.Error.Printf("[simulator] db alert insert: %v", err)
 				}

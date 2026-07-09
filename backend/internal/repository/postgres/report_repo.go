@@ -33,9 +33,24 @@
  	return reports, total, nil
  }
  
- func (r *ReportRepo) Create(rpt *model.Report) (int64, error) {
- 	var id int64
- 	err := r.db.QueryRow("INSERT INTO reports(report_name, report_type, period_start, period_end, parameters, file_format, generated_by) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id",
- 		rpt.ReportName, rpt.ReportType, rpt.PeriodStart, rpt.PeriodEnd, rpt.Parameters, rpt.FileFormat, rpt.GeneratedBy).Scan(&id)
- 	return id, err
+func (r *ReportRepo) Create(rpt *model.Report) (int64, error) {
+	var id int64
+ 	err := r.db.QueryRow("INSERT INTO reports(report_name, report_type, period_start, period_end, parameters, file_format, file_path, status, generated_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id",
+ 		rpt.ReportName, rpt.ReportType, rpt.PeriodStart, rpt.PeriodEnd, rpt.Parameters, rpt.FileFormat, rpt.FilePath, rpt.Status, rpt.GeneratedBy).Scan(&id)
+	return id, err
+}
+ 
+ func (r *ReportRepo) FindByID(id int64) (*model.Report, error) {
+ 	var rpt model.Report
+ 	err := r.db.QueryRow("SELECT id, report_name, report_type, period_start, period_end, COALESCE(parameters,'{}'), COALESCE(file_path,''), COALESCE(file_format,'pdf'), status, COALESCE(error_message,''), generated_by, created_at FROM reports WHERE id=$1", id).
+ 		Scan(&rpt.ID, &rpt.ReportName, &rpt.ReportType, &rpt.PeriodStart, &rpt.PeriodEnd, &rpt.Parameters, &rpt.FilePath, &rpt.FileFormat, &rpt.Status, &rpt.ErrorMessage, &rpt.GeneratedBy, &rpt.CreatedAt)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	return &rpt, nil
+ }
+ 
+ func (r *ReportRepo) UpdateFilePath(id int64, filePath string) error {
+ 	_, err := r.db.Exec("UPDATE reports SET file_path=$1, status='completed' WHERE id=$2", filePath, id)
+ 	return err
  }

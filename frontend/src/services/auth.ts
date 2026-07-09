@@ -46,3 +46,12 @@ export async function rejectApplication(id: number, remark: string) {
   const res = await api.post('/users/applications/' + id + '/reject', { remark })
   return res.data
 }
+ 
+ export async function resetPassword(id: number) {
+   const res = await api.put('/users/' + id + '/password')
+   return res.data
+ }
+ 
+ export async function deleteApplication(id: number) {
+   return api.delete('/users/applications/' + id)
+ }

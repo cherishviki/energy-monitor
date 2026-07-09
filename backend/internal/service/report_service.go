@@ -17,9 +17,13 @@
  	return s.reportRepo.List(page, pageSize)
  }
  
- func (s *ReportService) Create(rpt *model.Report) (int64, error) {
- 	if rpt.Status == "" {
- 		rpt.Status = "pending"
- 	}
- 	return s.reportRepo.Create(rpt)
+func (s *ReportService) Create(rpt *model.Report) (int64, error) {
+	if rpt.Status == "" {
+		rpt.Status = "pending"
+	}
+	return s.reportRepo.Create(rpt)
+}
+ 
+ func (s *ReportService) FindByID(id int64) (*model.Report, error) {
+ 	return s.reportRepo.FindByID(id)
  }

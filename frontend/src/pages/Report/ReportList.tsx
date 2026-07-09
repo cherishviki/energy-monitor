@@ -1,7 +1,7 @@
 ﻿import { useEffect, useState } from 'react'
-import { getReports, generateReport } from '../../services/report'
+ import { getReports, generateReport, downloadReport } from '../../services/report'
 import { formatDateTime } from '../../utils/format'
-import { FileText, Plus, X } from 'lucide-react'
+ import { FileText, Plus, X, Download } from 'lucide-react'
 
 export default function ReportList() {
   const [reports, setReports] = useState<any[]>([])
@@ -73,11 +73,12 @@ export default function ReportList() {
                 <th>期间</th>
                 <th style={{ textAlign: 'center' }}>状态</th>
                 <th style={{ textAlign: 'right' }}>生成时间</th>
+                 <th style={{ textAlign: 'center' }}>操作</th>
               </tr>
             </thead>
             <tbody>
               {reports.length === 0 ? (
-                <tr><td colSpan={5} style={{ textAlign: 'center', padding: 32, color: 'var(--color-text-muted)' }}>暂无报告</td></tr>
+                <tr><td colSpan={6} style={{ textAlign: 'center', padding: 32, color: 'var(--color-text-muted)' }}>暂无报告</td></tr>
               ) : (
                 reports.map((r) => (
                   <tr key={r.id}>
@@ -90,6 +91,12 @@ export default function ReportList() {
                       </span>
                     </td>
                     <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: 12 }}>{formatDateTime(r.created_at)}</td>
+                     <td style={{ textAlign: 'center' }}>
+                       {r.status === 'completed' && (
+                         <button className="btn-secondary" style={{ padding: '2px 8px', fontSize: 12 }}
+                           onClick={() => downloadReport(r.id, r.report_name)}><Download size={13} /> 下载</button>
+                       )}
+                     </td>
                   </tr>
                 ))
               )}

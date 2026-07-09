@@ -33,7 +33,7 @@ func Setup(r *gin.Engine, cfg *config.Config, pgRepo *postgres.AllRepos, tdRepo 
 	alertH := handler.NewAlertHandler(alertSvc)
 	prodH := handler.NewProductionHandler(prodSvc)
 	kpiH := handler.NewKpiHandler(kpiSvc)
-	reportH := handler.NewReportHandler(reportSvc)
+ 	reportH := handler.NewReportHandler(reportSvc, pgDB)
 	aiH := handler.NewAIHandler(pgDB)
 	_ = tdRepo
 
@@ -67,6 +67,7 @@ func Setup(r *gin.Engine, cfg *config.Config, pgRepo *postgres.AllRepos, tdRepo 
 
 			protected.GET("/reports", reportH.List)
 			protected.POST("/reports/generate", reportH.Generate)
+ 			protected.GET("/reports/:id/download", reportH.Download)
 
 			protected.GET("/ai/anomaly/current", aiH.AnomalyCurrent)
 			protected.GET("/ai/efficiency", aiH.EfficiencyScore)
@@ -97,10 +98,12 @@ func Setup(r *gin.Engine, cfg *config.Config, pgRepo *postgres.AllRepos, tdRepo 
 				admin.POST("/users", userH.Create)
 				admin.DELETE("/users/:id", userH.Delete)
 				admin.PUT("/users/:id/role", userH.UpdateRole)
+ 				admin.PUT("/users/:id/password", userH.ResetPassword)
 				admin.DELETE("/devices/:id", deviceH.Delete)
 				admin.GET("/users/applications", userH.ListApplications)
 				admin.POST("/users/applications/:id/approve", userH.ApproveApplication)
 				admin.POST("/users/applications/:id/reject", userH.RejectApplication)
+ 				admin.DELETE("/users/applications/:id", userH.DeleteApplication)
 			}
 		}
 	}

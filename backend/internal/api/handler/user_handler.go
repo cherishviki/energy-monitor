@@ -198,3 +198,47 @@ func (h *UserHandler) UpdateRole(c *gin.Context) {
 	}
 	response.Success(c, gin.H{"message": "角色更新成功"})
 }
+ 
+ func (h *UserHandler) ResetPassword(c *gin.Context) {
+ 	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+ 	if err != nil {
+ 		response.BadRequest(c, "invalid id")
+ 		return
+ 	}
+ 	password := generateRandomPassword(10)
+ 	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+ 	if err != nil {
+ 		response.ServerError(c, "密码生成失败")
+ 		return
+ 	}
+ 	if err := h.userRepo.UpdatePassword(id, string(hash)); err != nil {
+ 		response.ServerError(c, "密码重置失败")
+ 		return
+ 	}
+ 	response.Success(c, gin.H{
+ 		"message":          "密码已重置",
+ 		"generated_password": password,
+ 	})
+ }
+ 
+ func (h *UserHandler) DeleteApplication(c *gin.Context) {
+ 	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+ 	if err != nil {
+ 		response.BadRequest(c, "invalid id")
+ 		return
+ 	}
+ 	app, err := h.userRepo.GetApplicationByID(id)
+ 	if err != nil {
+ 		response.BadRequest(c, "申请记录不存在")
+ 		return
+ 	}
+ 	if app.Status == "pending" {
+ 		response.BadRequest(c, "不能删除待审批的申请")
+ 		return
+ 	}
+ 	if err := h.userRepo.DeleteApplication(id); err != nil {
+ 		response.ServerError(c, "删除失败")
+ 		return
+ 	}
+ 	response.Success(c, gin.H{"message": "申请记录已删除"})
+ }

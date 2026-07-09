@@ -135,3 +135,13 @@ func (r *UserRepo) FindPendingApplication(username string) (*model.AccountApplic
 	}
 	return a, nil
 }
+ 
+ func (r *UserRepo) UpdatePassword(id int64, passwordHash string) error {
+ 	_, err := r.db.Exec("UPDATE users SET password_hash=$1, updated_at=NOW() WHERE id=$2", passwordHash, id)
+ 	return err
+ }
+ 
+ func (r *UserRepo) DeleteApplication(id int64) error {
+ 	_, err := r.db.Exec("DELETE FROM account_applications WHERE id=$1", id)
+ 	return err
+ }
