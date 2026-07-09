@@ -6,7 +6,13 @@ import { formatDateTime } from '../../utils/format'
 export default function ReportList() {
   const [reports, setReports] = useState<any[]>([])
   const [showForm, setShowForm] = useState(false)
-  const [form, setForm] = useState({ report_name: '', report_type: 'monthly', period_start: '', period_end: '', file_format: 'pdf' })
+  const defaultForm = () => {
+    const d = new Date()
+    const start = new Date(d.getFullYear(), d.getMonth(), 1)
+    const end = new Date(d.getFullYear(), d.getMonth() + 1, 0)
+    return { report_name: '', report_type: 'monthly', period_start: start.toISOString().slice(0, 10), period_end: end.toISOString().slice(0, 10), file_format: 'csv' }
+  }
+  const [form, setForm] = useState(defaultForm)
 
   const load = async () => {
     try { const r = await getReports(); setReports(r.data || []) } catch {}
@@ -16,7 +22,7 @@ export default function ReportList() {
   const handleGenerate = async () => {
     await generateReport(form)
     setShowForm(false)
-    setForm({ report_name: '', report_type: 'monthly', period_start: '', period_end: '', file_format: 'pdf' })
+    setForm(defaultForm())
     load()
   }
 
