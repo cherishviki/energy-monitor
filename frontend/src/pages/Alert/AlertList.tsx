@@ -8,9 +8,10 @@
   const [page, setPage] = useState(1)
   const [total, setTotal] = useState(0)
   const pageSize = 20
-   const [loading, setLoading] = useState(true)
-   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
- 
+  const [loading, setLoading] = useState(true)
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
+  const [jumpPage, setJumpPage] = useState('')
+
   const load = async () => {
      setLoading(true)
      try { const r = await getAlerts(page, pageSize); setAlerts(r.data || []); setTotal(r.meta?.total || 0) } catch {}
@@ -20,7 +21,7 @@
    useEffect(() => { load() }, [page])
  
   const sortedAlerts = [...alerts].sort((a: any, b: any) => {
-     const order: Record<string, number> = { confirmed: 0, unconfirmed: 1, resolved: 2 }
+     const order: Record<string, number> = { confirmed: 1, unconfirmed: 0, resolved: 2 }
     return (order[a.status] || 0) - (order[b.status] || 0)
   })
  
@@ -79,8 +80,8 @@
                <td style={{ textAlign: 'center' }}><span className={'badge ' + (a.severity === 'critical' ? 'badge--danger' : a.severity === 'warning' ? 'badge--warning' : 'badge--info')}>{ALERT_SEVERITY[a.severity] || a.severity}</span></td>
                <td style={{ textAlign: 'center' }}><span className={'badge ' + (a.status === 'unconfirmed' ? 'badge--warning' : a.status === 'confirmed' ? 'badge--info' : 'badge--success')}>{a.status === 'unconfirmed' ? '未确认' : a.status === 'confirmed' ? '已确认' : '已解决'}</span></td>
                <td style={{ textAlign: 'center' }}>
-                 {a.status === 'unconfirmed' && <button onClick={() => handleConfirm(a.id)} className="btn-secondary" style={{ padding: '2px 8px', fontSize: 12 }}>确认</button>}
-                 <button onClick={() => handleResolve(a.id)} className="btn-danger" style={{ padding: '2px 8px', fontSize: 12 }}>解决</button>
+                {a.status === 'unconfirmed' && <><button onClick={() => handleConfirm(a.id)} className="btn-secondary" style={{ padding: '2px 8px', fontSize: 12 }}>确认</button><button onClick={() => handleResolve(a.id)} className="btn-danger" style={{ padding: '2px 8px', fontSize: 12, marginLeft: 4 }}>解决</button></>}
+                {a.status === 'confirmed' && <button onClick={() => handleResolve(a.id)} className="btn-danger" style={{ padding: '2px 8px', fontSize: 12 }}>解决</button>}
                </td>
              </tr>
            ))}
@@ -93,6 +94,21 @@
         <span style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>
           第 {page} / {Math.ceil(total / pageSize) || 1} 页（共 {total} 条）
         </span>
+        <input className="form-input" type="number" min={1} max={Math.ceil(total / pageSize) || 1}
+          value={jumpPage} onChange={(e) => setJumpPage(e.target.value)}
+          placeholder="页号"
+          style={{ width: 60, padding: '2px 8px', fontSize: 12, textAlign: 'center' }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              const p = parseInt(jumpPage)
+              if (p >= 1 && p <= Math.ceil(total / pageSize)) { setPage(p); setJumpPage('') }
+            }
+          }} />
+        <button className="btn-secondary" style={{ padding: '2px 10px', fontSize: 12 }}
+          onClick={() => {
+            const p = parseInt(jumpPage)
+            if (p >= 1 && p <= Math.ceil(total / pageSize)) { setPage(p); setJumpPage('') }
+          }}>跳转</button>
         <button disabled={page >= Math.ceil(total / pageSize)} onClick={() => setPage(page + 1)}>
           下一页
         </button>
