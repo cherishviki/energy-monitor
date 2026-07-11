@@ -85,42 +85,6 @@ func (h *AIHandler) AnomalyCurrent(c *gin.Context) {
 	readings := simulator.GetRealtimeReadings()
 	simAlerts := simulator.GetActiveAlerts()
 
-	var valsStr string
-	typeMap := make(map[string]string)
-	for i, r := range readings {
-		if i > 0 { valsStr += "," }
-		valsStr += fmt.Sprintf("%.2f", r.Current)
-		typeMap[fmt.Sprintf("%.2f", r.Current)] = r.TypeName
-	}
-
-	if len(valsStr) > 0 {
-		url := h.aiEngineURL + "/api/anomaly/detect?values=" + valsStr
-		resp, err := h.httpClient.Get(url)
-		if err == nil && resp.StatusCode == 200 {
-			var pyResult struct {
-				Status    string `json:"status"`
-				Count     int    `json:"count"`
-				Anomalies []struct {
-					Index   int     `json:"index"`
-					Value   float64 `json:"value"`
-					Anomaly bool    `json:"anomaly"`
-					Severity string  `json:"severity"`
-				} `json:"anomalies"`
-			}
-			json.NewDecoder(resp.Body).Decode(&pyResult)
-			resp.Body.Close()
-			var anomalies []AIAnomaly
-			for _, a := range pyResult.Anomalies {
-				anomalies = append(anomalies, AIAnomaly{
-					Type: a.Severity, Severity: a.Severity, Current: a.Value,
-					Message: fmt.Sprintf("ML检测异常: 值=%.1f 严重度=%s", a.Value, a.Severity),
-				})
-			}
-			response.Success(c, gin.H{"status": "ml_engine", "anomalies": anomalies, "message": fmt.Sprintf("ML检测: %d项异常", len(anomalies))})
-			return
-		}
-		if resp != nil { resp.Body.Close() }
-	}
 
 	var anomalies []AIAnomaly
 	for _, r := range readings {
