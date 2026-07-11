@@ -28,7 +28,7 @@ func NewAIHandler(db *sql.DB, aiCfg *config.AIConfig) *AIHandler {
 	if url == "" {
 		url = "http://localhost:8000"
 	}
-	return &AIHandler{db: db, aiEngineURL: url, httpClient: &http.Client{Timeout: 10 * time.Second}}
+	return &AIHandler{db: db, aiEngineURL: url, httpClient: &http.Client{Timeout: 1 * time.Second}}
 }
 
 type AIAnomaly struct {
