@@ -34,7 +34,7 @@ func Setup(r *gin.Engine, cfg *config.Config, pgRepo *postgres.AllRepos, tdRepo 
 	prodH := handler.NewProductionHandler(prodSvc)
 	kpiH := handler.NewKpiHandler(kpiSvc)
  	reportH := handler.NewReportHandler(reportSvc, pgDB)
-	aiH := handler.NewAIHandler(pgDB)
+	aiH := handler.NewAIHandler(pgDB, &cfg.AI)
 	_ = tdRepo
 
 	api := r.Group("/api/v1")
@@ -42,7 +42,7 @@ func Setup(r *gin.Engine, cfg *config.Config, pgRepo *postgres.AllRepos, tdRepo 
 		auth := api.Group("/auth")
 		auth.POST("/login", authH.Login)
 		auth.POST("/apply", authH.Apply)
-		auth.POST("/refresh", authH.Login)
+		auth.POST("/refresh", authH.Refresh)
 
 		protected := api.Group("")
 		protected.Use(middleware.AuthRequired())
@@ -67,7 +67,8 @@ func Setup(r *gin.Engine, cfg *config.Config, pgRepo *postgres.AllRepos, tdRepo 
 
 			protected.GET("/reports", reportH.List)
 			protected.POST("/reports/generate", reportH.Generate)
- 			protected.GET("/reports/:id/download", reportH.Download)
+			protected.GET("/reports/:id/download", reportH.Download)
+ 			protected.DELETE("/reports/:id", reportH.Delete)
 
 			protected.GET("/ai/anomaly/current", aiH.AnomalyCurrent)
 			protected.GET("/ai/efficiency", aiH.EfficiencyScore)
