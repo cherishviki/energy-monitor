@@ -152,24 +152,5 @@ func buildReportCSV(db *sql.DB, rpt *model.Report) string {
  	}
  	buf += "\n"
  
- 	// KPI summary
-	buf += "KPI完成情况\n"
-	buf += "产线,能源类型,目标值,实际值,完成率\n"
-	krows, err := db.Query(`SELECT pl.line_name, et.type_name, k.target_value, COALESCE(k.actual_value,0),
-		CASE WHEN k.target_value>0 THEN ROUND(k.actual_value/k.target_value*100,1) ELSE 0 END
-		JOIN energy_types et ON k.energy_type_id=et.id
-		WHERE k.target_period >= $1::date AND k.target_period <= $2::date
-		ORDER BY pl.line_name`,
-		rpt.PeriodStart, rpt.PeriodEnd)
-	if err == nil {
- 		defer krows.Close()
- 		for krows.Next() {
- 			var line, etype string
- 			var target, actual, rate float64
- 			krows.Scan(&line, &etype, &target, &actual, &rate)
- 			buf += fmt.Sprintf("%s,%s,%.2f,%.2f,%.1f%%\n", line, etype, target, actual, rate)
- 		}
- 	}
- 
  	return buf
  }

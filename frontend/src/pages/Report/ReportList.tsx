@@ -1,7 +1,7 @@
 ﻿import { useEffect, useState } from 'react'
- import { getReports, generateReport, downloadReport } from '../../services/report'
+ import { getReports, generateReport, downloadReport, deleteReport } from '../../services/report'
 import { formatDateTime } from '../../utils/format'
- import { FileText, Plus, X, Download } from 'lucide-react'
+ import { FileText, Plus, X, Download, Trash2 } from 'lucide-react'
 
 export default function ReportList() {
   const [reports, setReports] = useState<any[]>([])
@@ -10,7 +10,7 @@ export default function ReportList() {
     const d = new Date()
     const start = new Date(d.getFullYear(), d.getMonth(), 1)
     const end = new Date(d.getFullYear(), d.getMonth() + 1, 0)
-    return { report_name: '', report_type: 'monthly', period_start: start.toISOString().slice(0, 10), period_end: end.toISOString().slice(0, 10), file_format: 'csv' }
+    return { report_name: '', report_type: 'monthly', period_start: start.toISOString().slice(0, 10), period_end: end.toISOString().slice(0, 10), }
   }
   const [form, setForm] = useState(defaultForm)
 
@@ -54,14 +54,6 @@ export default function ReportList() {
                 onChange={(e) => setForm({ ...form, period_end: e.target.value })} />
             </div>
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">格式</label>
-              <select className="form-input" value={form.file_format}
-                onChange={(e) => setForm({ ...form, file_format: e.target.value })}>
-                <option value="pdf">PDF</option>
-                <option value="xlsx">Excel</option>
-                <option value="csv">CSV</option>
-              </select>
-            </div>
             <button onClick={handleGenerate} className="btn-primary" style={{ marginBottom: 1 }}>
               <FileText size={16} /> 生成
             </button>
@@ -98,11 +90,13 @@ export default function ReportList() {
                     </td>
                     <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: 12 }}>{formatDateTime(r.created_at)}</td>
                      <td style={{ textAlign: 'center' }}>
-                       {r.status === 'completed' && (
-                         <button className="btn-secondary" style={{ padding: '2px 8px', fontSize: 12 }}
-                           onClick={() => downloadReport(r.id, r.report_name)}><Download size={13} /> 下载</button>
-                       )}
-                     </td>
+                     {r.status === 'completed' && (
+                        <button className="btn-secondary" style={{ padding: '2px 8px', fontSize: 12 }}
+                          onClick={() => downloadReport(r.id, r.report_name)}><Download size={13} /> 下载</button>
+                      )}
+                      <button className="btn-danger" style={{ padding: '2px 8px', fontSize: 12, marginLeft: 4 }}
+                        onClick={async () => { if (confirm('确定删除该报告？')) { await deleteReport(r.id); load() } }}><Trash2 size={13} /> 删除</button>
+                    </td>
                   </tr>
                 ))
               )}
