@@ -63,7 +63,7 @@ func (r *AlertRepo) ListActiveAlerts(limit int) ([]model.Alert, error) {
 	if limit <= 0 {
 		limit = 50
 	}
-	rows, err := r.db.Query("SELECT id, rule_id, device_id, alert_time, actual_value, threshold_value, COALESCE(message,''), status, severity, COALESCE(confirmed_by,0), COALESCE(confirmed_at::text,''), COALESCE(resolved_by,0), COALESCE(resolved_at::text,''), COALESCE(resolution_note,'') FROM alerts WHERE status IN ('unconfirmed', 'confirmed') ORDER BY alert_time DESC LIMIT $1", limit)
+	rows, err := r.db.Query("SELECT id, rule_id, device_id, alert_time, actual_value, threshold_value, COALESCE(message,''), status, severity, COALESCE(confirmed_by,0), confirmed_at, COALESCE(resolved_by,0), resolved_at, COALESCE(resolution_note,'') FROM alerts WHERE status IN ('unconfirmed', 'confirmed') ORDER BY alert_time DESC LIMIT $1", limit)
 	if err != nil {
 		return nil, err
 	}
