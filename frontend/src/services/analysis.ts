@@ -1,4 +1,4 @@
-﻿import api from './api'
+import api from './api'
 
 export async function getProductionLines() {
   const res = await api.get('/production/lines')
@@ -22,11 +22,5 @@ export async function createTeam(data: { team_name: string; team_code: string; s
 
 export async function bindLineTeam(lineId: number, teamId: number, date: string) {
   const res = await api.post('/production/bind', { line_id: lineId, team_id: teamId, effective_date: date })
-  return res.data
-}
-
-  return res.data
-}
-
   return res.data
 }
