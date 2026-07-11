@@ -33,6 +33,7 @@ export default function EnergyDashboard() {
   }, [])
 
   const total = summary.reduce((s, i) => s + i.total_value, 0)
+  const totalUnit = summary.length > 0 ? summary[0].unit : 'kWh'
   const pieData = summary.map((s) => ({
     name: ENERGY_LABELS[s.energy_type] || s.energy_type,
     value: s.total_value,
@@ -69,7 +70,7 @@ export default function EnergyDashboard() {
       </div>
 
       <div className="grid-4" style={{ marginBottom: 'var(--space-lg)' }}>
-        <StatCard icon={<Zap size={20} />} label="总能耗" value={total.toFixed(2)} color="var(--color-primary)" />
+        <StatCard icon={<Zap size={20} />} label="总能耗" value={`${total.toFixed(1)} ${totalUnit}`} color="var(--color-primary)" />
         <StatCard icon={<Monitor size={20} />} label="监测设备" value={types.length.toString()} color="var(--color-info)" />
         <StatCard icon={<Bell size={20} />} label="活跃告警" value={displayCount} color={hasAlerts ? 'var(--color-danger)' : 'var(--color-success)'} change={alertChange} onClick={() => navigate('/alert')} />
         <StatCard icon={<Activity size={20} />} label="能源类型" value={summary.length.toString()} color="var(--color-accent)" />
