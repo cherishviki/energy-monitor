@@ -72,11 +72,3 @@ func seedSampleApplications(db *sql.DB) {
 	log.Println("[seed] created sample account applications")
 }
 
-func seedKPIValues(db *sql.DB) {
-	var count int
-	db.QueryRow("SELECT COUNT(*) FROM kpi_targets WHERE actual_value IS NOT NULL").Scan(&count)
-	if count > 0 { log.Println("[seed] KPI values already exist, skipping"); return }
-
-	db.Exec("UPDATE kpi_targets SET actual_value = ROUND((target_value * (0.82 + random() * 0.35))::numeric, 2) WHERE actual_value IS NULL")
-	log.Println("[seed] updated KPI actual values")
-}

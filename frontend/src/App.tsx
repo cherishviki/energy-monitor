@@ -10,7 +10,6 @@
  import DeviceList from './pages/Device/DeviceList'
  import UserManagement from './pages/Settings/UserManagement'
  import ProductionLines from './pages/Settings/ProductionLines'
- import KpiManagement from './pages/Settings/KpiManagement'
  import DeviceConfig from './pages/Device/DeviceConfig'
  import AIInsights from './pages/Analysis/AIInsights'
  import { useAuthStore } from './store/authStore'
@@ -38,7 +37,6 @@
          <Route path="device/config" element={<DeviceConfig />} />
          <Route path="settings/users" element={<UserManagement />} />
          <Route path="settings/lines" element={<ProductionLines />} />
-         <Route path="settings/kpi" element={<KpiManagement />} />
        </Route>
      </Routes>
    )

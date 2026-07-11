@@ -46,8 +46,10 @@ func main() {
 
 	if pgDB != nil {
 		simulator.Start(pgDB)
-		seedDemoUsers(pgDB)
+
 		seedReferenceData(pgDB)
+		seedSampleAlerts(pgDB)
+		seedSampleApplications(pgDB)
 	}
 
 	rdb, err := redis.NewRedis(&cfg.Redis)
@@ -171,64 +173,13 @@ func seedReferenceData(db *sql.DB) {
 			{"压缩空气泄漏告警", 8, 200, "warning"},
 		}
 		for _, r := range rules {
-			db.Exec("INSERT INTO alert_rules(rule_name,device_id,alert_type,condition,threshold_value,severity,enabled,cooldown_minutes) VALUES($1,$2,'threshold','gt',$3,$4,true,30)",
+			db.Exec("INSERT INTO alert_rules(rule_name,device_id,alert_type,condition,threshold_value,severity,enabled,cooldown_minutes) VALUES($1,$2,'threshold','\"gt\"'::jsonb,$3,$4,true,30)",
 				r.name, r.deviceID, r.threshold, r.severity)
 		}
 		log.Println("[seed] created alert rules")
 	}
 
-	// Seed KPI targets
-	var kpiCount int
-	db.QueryRow("SELECT COUNT(*) FROM kpi_targets").Scan(&kpiCount)
-	if kpiCount == 0 {
-		type kpiRow struct{ lineID, teamID, energyTypeID int64; target float64; unit string }
-		kpis := []kpiRow{
-			{1, 1, 1, 180000, "kWh"}, {1, 1, 2, 30000, "t"},
-			{2, 1, 1, 150000, "kWh"}, {2, 1, 3, 80000, "m³"},
-			{3, 1, 4, 12000, "t"}, {3, 1, 1, 200000, "kWh"},
-			{4, 1, 1, 90000, "kWh"}, {4, 1, 5, 50000, "m³"},
-		}
-		for _, k := range kpis {
-			db.Exec("INSERT INTO kpi_targets(line_id,team_id,energy_type_id,target_period,target_value,unit) VALUES($1,$2,$3,'2026-07-01',$4,$5)",
-				k.lineID, k.teamID, k.energyTypeID, k.target, k.unit)
-		}
-		log.Println("[seed] created KPI targets")
-	}
 
 	log.Println("[seed] reference data seeding complete")
 }
 
-func seedDemoUsers(db *sql.DB) {
-	type demoUser struct {
-		username string
-		password string
-		roleID   int64
-		realName string
-	}
-	users := []demoUser{
-		{"manager", "manager123", 2, "运营管理员"},
-		{"operator", "operator123", 3, "操作员"},
-		{"viewer", "viewer123", 4, "观察员"},
-	}
-
-	for _, u := range users {
-		var exists int
-		db.QueryRow("SELECT COUNT(*) FROM users WHERE username=$1", u.username).Scan(&exists)
-		if exists > 0 {
-			continue
-		}
-		hash, err := bcrypt.GenerateFromPassword([]byte(u.password), bcrypt.DefaultCost)
-		if err != nil {
-			log.Printf("WARNING: failed to hash password for %s: %v", u.username, err)
-			continue
-		}
-		_, err = db.Exec(
-			"INSERT INTO users(username, password_hash, role_id, real_name, status) VALUES($1,$2,$3,$4,1)",
-			u.username, string(hash), u.roleID, u.realName)
-		if err != nil {
-			log.Printf("WARNING: failed to create user %s: %v", u.username, err)
-		} else {
-			log.Printf("[seed] created demo user: %s (role_id=%d)", u.username, u.roleID)
-		}
-	}
-}

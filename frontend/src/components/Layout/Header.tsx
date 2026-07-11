@@ -14,7 +14,6 @@ const pageTitles: Record<string, string> = {
   '/device/config': '采集配置',
   '/settings/users': '用户管理',
   '/settings/lines': '产线班组',
-  '/settings/kpi': 'KPI管理',
 }
 
 export default function Header() {

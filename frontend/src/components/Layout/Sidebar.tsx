@@ -25,7 +25,6 @@ const allMenuItems: MenuItem[] = [
   { path: '/device', label: '设备管理', icon: <Cpu size={18} />, roles: [1, 2, 3] },
   { path: '/settings/users', label: '用户管理', icon: <Users size={18} />, roles: [1] },
   { path: '/settings/lines', label: '产线班组', icon: <Factory size={18} />, roles: [1, 2] },
-  { path: '/settings/kpi', label: 'KPI管理', icon: <Gauge size={18} />, roles: [1, 2] },
 ]
 
 export default function Sidebar() {

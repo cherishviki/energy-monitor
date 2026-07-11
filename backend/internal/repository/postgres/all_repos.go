@@ -10,7 +10,6 @@
  	Alert      *AlertRepo
  	Energy     *EnergyRepo
  	Production *ProductionRepo
- 	Kpi        *KpiRepo
  	Report     *ReportRepo
  }
  
@@ -21,7 +20,6 @@
  		Alert:      NewAlertRepo(db),
  		Energy:     NewEnergyRepo(db),
  		Production: NewProductionRepo(db),
- 		Kpi:        NewKpiRepo(db),
  		Report:     NewReportRepo(db),
  	}
  }

@@ -25,12 +25,8 @@ export async function bindLineTeam(lineId: number, teamId: number, date: string)
   return res.data
 }
 
-export async function getKpiList() {
-  const res = await api.get('/kpi')
   return res.data
 }
 
-export async function createKpi(data: Record<string, unknown>) {
-  const res = await api.post('/kpi', data)
   return res.data
 }

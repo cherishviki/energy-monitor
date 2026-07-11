@@ -23,7 +23,6 @@ func Setup(r *gin.Engine, cfg *config.Config, pgRepo *postgres.AllRepos, tdRepo 
 	energySvc := service.NewEnergyService(pgRepo.Energy)
 	alertSvc := service.NewAlertService(pgRepo.Alert)
 	prodSvc := service.NewProductionService(pgRepo.Production)
-	kpiSvc := service.NewKpiService(pgRepo.Kpi)
 	reportSvc := service.NewReportService(pgRepo.Report)
 
 	authH := handler.NewAuthHandler(authSvc)
@@ -32,7 +31,6 @@ func Setup(r *gin.Engine, cfg *config.Config, pgRepo *postgres.AllRepos, tdRepo 
 	energyH := handler.NewEnergyHandler(energySvc, pgDB)
 	alertH := handler.NewAlertHandler(alertSvc)
 	prodH := handler.NewProductionHandler(prodSvc)
-	kpiH := handler.NewKpiHandler(kpiSvc)
  	reportH := handler.NewReportHandler(reportSvc, pgDB)
 	aiH := handler.NewAIHandler(pgDB, &cfg.AI)
 	_ = tdRepo
@@ -63,7 +61,6 @@ func Setup(r *gin.Engine, cfg *config.Config, pgRepo *postgres.AllRepos, tdRepo 
 			protected.GET("/production/lines", prodH.ListLines)
 			protected.GET("/production/teams", prodH.ListTeams)
 
-			protected.GET("/kpi", kpiH.List)
 
 			protected.GET("/reports", reportH.List)
 			protected.POST("/reports/generate", reportH.Generate)
@@ -88,7 +85,6 @@ func Setup(r *gin.Engine, cfg *config.Config, pgRepo *postgres.AllRepos, tdRepo 
 				mgr.POST("/production/lines", prodH.CreateLine)
 				mgr.POST("/production/teams", prodH.CreateTeam)
 				mgr.POST("/production/bind", prodH.BindLineTeam)
-				mgr.POST("/kpi", kpiH.Create)
 				mgr.POST("/ai/recommend/plan", aiH.RecommendPlan)
 			}
 

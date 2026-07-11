@@ -76,8 +76,21 @@ func (h *ReportHandler) Generate(c *gin.Context) {
  	rpt.Status = "completed"
  	rpt.FilePath = absPath
  	rpt.FileFormat = "csv"
- 	response.Success(c, gin.H{"id": id, "file_path": rpt.FilePath})
+	response.Success(c, gin.H{"id": id, "file_path": rpt.FilePath})
 }
+ 
+ func (h *ReportHandler) Delete(c *gin.Context) {
+ 	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+ 	if err != nil {
+ 		response.BadRequest(c, "invalid id")
+ 		return
+ 	}
+ 	if err := h.svc.Delete(id); err != nil {
+ 		response.ServerError(c, "删除报告失败")
+ 		return
+ 	}
+ 	response.Success(c, gin.H{"message": "报告已删除"})
+ }
 
 func (h *ReportHandler) Download(c *gin.Context) {
  	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
@@ -144,7 +157,6 @@ func buildReportCSV(db *sql.DB, rpt *model.Report) string {
 	buf += "产线,能源类型,目标值,实际值,完成率\n"
 	krows, err := db.Query(`SELECT pl.line_name, et.type_name, k.target_value, COALESCE(k.actual_value,0),
 		CASE WHEN k.target_value>0 THEN ROUND(k.actual_value/k.target_value*100,1) ELSE 0 END
-		FROM kpi_targets k JOIN production_lines pl ON k.line_id=pl.id
 		JOIN energy_types et ON k.energy_type_id=et.id
 		WHERE k.target_period >= $1::date AND k.target_period <= $2::date
 		ORDER BY pl.line_name`,
