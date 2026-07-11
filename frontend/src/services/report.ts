@@ -15,9 +15,14 @@ export async function generateReport(data: Record<string, unknown>) {
    const url = URL.createObjectURL(new Blob([res.data]))
    const a = document.createElement('a')
    a.href = url
-   a.download = filename + '.csv'
+   a.download = filename + '.html'
    document.body.appendChild(a)
    a.click()
    document.body.removeChild(a)
    URL.revokeObjectURL(url)
  }
+
+
+export async function deleteReport(id: number) {
+  return api.delete('/reports/' + id)
+}

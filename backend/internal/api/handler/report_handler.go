@@ -6,7 +6,6 @@ import (
  	"os"
  	"path/filepath"
 	"strconv"
- 	"time"
 
 	"github.com/gin-gonic/gin"
 
@@ -54,7 +53,7 @@ func (h *ReportHandler) Generate(c *gin.Context) {
 	os.MkdirAll(reportsDir, 0755)
  
  	// Generate CSV with BOM (UTF-8 \xEF\xBB\xBF) for Excel compatibility
- 	csvContent := buildReportCSV(h.db, &rpt)
+ 	csvContent := buildReportHTML(h.db, &rpt)
 
  	id, err := h.svc.Create(&rpt)
  	if err != nil {
@@ -62,7 +61,7 @@ func (h *ReportHandler) Generate(c *gin.Context) {
  		return
  	}
  
- 	filename := fmt.Sprintf("report_%d.csv", id)
+ 	filename := fmt.Sprintf("report_%d.html", id)
  	absPath := filepath.Join(reportsDir, filename)
  	if err := os.WriteFile(absPath, []byte(csvContent), 0644); err != nil {
  		response.ServerError(c, "写入报告文件失败")
@@ -107,50 +106,8 @@ func (h *ReportHandler) Download(c *gin.Context) {
  		response.BadRequest(c, "报告文件不存在")
  		return
  	}
- 	c.Header("Content-Disposition", fmt.Sprintf(`attachment; filename="report_%d.csv"`, id))
- 	c.Header("Content-Type", "text/csv; charset=utf-8")
+ 	c.Header("Content-Disposition", fmt.Sprintf(`attachment; filename="report_%d.html"`, id))
+ 	c.Header("Content-Type", "text/html; charset=utf-8")
  	c.File(rpt.FilePath)
  }
 
-func buildReportCSV(db *sql.DB, rpt *model.Report) string {
- 	var buf string
- 	buf = "\xEF\xBB\xBF能耗报告\n"
- 	buf += fmt.Sprintf("报告名称,%s\n", rpt.ReportName)
- 	buf += fmt.Sprintf("日期范围,%s ~ %s\n", rpt.PeriodStart, rpt.PeriodEnd)
- 	buf += fmt.Sprintf("生成时间,%s\n\n", time.Now().Format("2006-01-02 15:04:05"))
- 
- 	// Energy type summary
-	buf += "能源类型消耗汇总\n"
-	buf += "能源类型,单位,消耗值\n"
-	rows, err := db.Query(`SELECT t.type_name, COALESCE(t.unit,''), COALESCE(SUM(d.value),0)
-		FROM energy_types t LEFT JOIN manual_data_entries d ON t.id=d.energy_type_id AND d.reading_time >= $1 AND d.reading_time <= $2
-		GROUP BY t.id, t.type_name, t.unit ORDER BY t.id`, rpt.PeriodStart+" 00:00:00", rpt.PeriodEnd+" 23:59:59")
-	if err == nil {
-		defer rows.Close()
- 		for rows.Next() {
- 			var name, unit string
- 			var val float64
- 			rows.Scan(&name, &unit, &val)
- 			buf += fmt.Sprintf("%s,%s,%.2f\n", name, unit, val)
- 		}
- 	}
- 	buf += "\n"
- 
-	// Alert summary
-	buf += "告警汇总\n"
-	buf += "级别,数量\n"
-	arows, err := db.Query(`SELECT severity, COUNT(*) FROM alerts WHERE alert_time >= $1 AND alert_time <= $2 GROUP BY severity ORDER BY severity`,
-		rpt.PeriodStart+" 00:00:00", rpt.PeriodEnd+" 23:59:59")
-	if err == nil {
-		defer arows.Close()
- 		for arows.Next() {
- 			var sev string
- 			var cnt int
- 			arows.Scan(&sev, &cnt)
- 			buf += fmt.Sprintf("%s,%d\n", sev, cnt)
- 		}
- 	}
- 	buf += "\n"
- 
- 	return buf
- }
