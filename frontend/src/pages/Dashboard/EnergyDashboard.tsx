@@ -24,8 +24,9 @@ export default function EnergyDashboard() {
         ])
         setSummary(sr.data || [])
         setTypes(tr.data || [])
-        setAlerts(ar.data?.alerts || [])
-        setAlertTotal(ar.data?.total || 0)
+        const alertData = ar.data
+        setAlerts(Array.isArray(alertData) ? alertData : (alertData?.alerts || []))
+        setAlertTotal(Array.isArray(alertData) ? alertData.length : (alertData?.total || 0))
       } catch {}
       setLoading(false)
     }
