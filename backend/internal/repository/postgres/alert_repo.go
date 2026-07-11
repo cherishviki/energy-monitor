@@ -55,7 +55,7 @@
 
 func (r *AlertRepo) CountActiveAlerts() (int, error) {
 	var total int
-	err := r.db.QueryRow("SELECT COUNT(*) FROM alerts WHERE status = 'unconfirmed'").Scan(&total)
+	err := r.db.QueryRow("SELECT COUNT(*) FROM alerts WHERE status IN ('unconfirmed', 'confirmed')").Scan(&total)
 	return total, err
 }
 
@@ -63,7 +63,7 @@ func (r *AlertRepo) ListActiveAlerts(limit int) ([]model.Alert, error) {
 	if limit <= 0 {
 		limit = 50
 	}
-	rows, err := r.db.Query("SELECT id, rule_id, device_id, alert_time, actual_value, threshold_value, COALESCE(message,''), status, severity, COALESCE(confirmed_by,0), COALESCE(confirmed_at::text,''), COALESCE(resolved_by,0), COALESCE(resolved_at::text,''), COALESCE(resolution_note,'') FROM alerts WHERE status = 'unconfirmed' ORDER BY alert_time DESC LIMIT $1", limit)
+	rows, err := r.db.Query("SELECT id, rule_id, device_id, alert_time, actual_value, threshold_value, COALESCE(message,''), status, severity, COALESCE(confirmed_by,0), COALESCE(confirmed_at::text,''), COALESCE(resolved_by,0), COALESCE(resolved_at::text,''), COALESCE(resolution_note,'') FROM alerts WHERE status IN ('unconfirmed', 'confirmed') ORDER BY alert_time DESC LIMIT $1", limit)
 	if err != nil {
 		return nil, err
 	}
