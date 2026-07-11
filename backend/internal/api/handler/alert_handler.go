@@ -28,17 +28,15 @@
  	}
  	response.SuccessPaginated(c, alerts, total, page, pageSize)
  }
- 
- func (h *AlertHandler) ListActive(c *gin.Context) {
- 	alerts, _, _ := h.svc.ListAlerts(1, 100)
- 	var active []model.Alert
- 	for _, a := range alerts {
- 		if a.Status == "unconfirmed" {
- 			active = append(active, a)
- 		}
- 	}
- 	response.Success(c, active)
- }
+
+func (h *AlertHandler) ListActive(c *gin.Context) {
+	active, total, err := h.svc.ListActiveAlerts(100)
+	if err != nil {
+		response.ServerError(c, err.Error())
+		return
+	}
+	response.Success(c, gin.H{"alerts": active, "total": total})
+}
  
  func (h *AlertHandler) Confirm(c *gin.Context) {
  	id, _ := strconv.ParseInt(c.Param("id"), 10, 64)
@@ -50,18 +48,19 @@
  	response.Success(c, nil)
  }
  
- func (h *AlertHandler) Resolve(c *gin.Context) {
- 	id, _ := strconv.ParseInt(c.Param("id"), 10, 64)
- 	var req struct {
- 		Note string `json:"note"`
- 	}
- 	c.ShouldBindJSON(&req)
- 	if err := h.svc.ResolveAlert(id, req.Note); err != nil {
- 		response.ServerError(c, err.Error())
- 		return
- 	}
- 	response.Success(c, nil)
- }
+func (h *AlertHandler) Resolve(c *gin.Context) {
+	id, _ := strconv.ParseInt(c.Param("id"), 10, 64)
+	userID, _ := c.Get("user_id")
+	var req struct {
+		Note string `json:"note"`
+	}
+	c.ShouldBindJSON(&req)
+	if err := h.svc.ResolveAlert(id, userID.(int64), req.Note); err != nil {
+		response.ServerError(c, err.Error())
+		return
+	}
+	response.Success(c, nil)
+}
  
  func (h *AlertHandler) ListRules(c *gin.Context) {
  	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))

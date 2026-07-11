@@ -13,11 +13,23 @@
  	return &AlertService{alertRepo: repo}
  }
  
- func (s *AlertService) ListAlerts(page, pageSize int) ([]model.Alert, int, error) {
- 	return s.alertRepo.ListAlerts(page, pageSize)
- }
- 
- func (s *AlertService) ListRules(page, pageSize int) ([]model.AlertRule, int, error) {
+func (s *AlertService) ListAlerts(page, pageSize int) ([]model.Alert, int, error) {
+	return s.alertRepo.ListAlerts(page, pageSize)
+}
+
+func (s *AlertService) ListActiveAlerts(limit int) ([]model.Alert, int, error) {
+	alerts, err := s.alertRepo.ListActiveAlerts(limit)
+	if err != nil {
+		return nil, 0, err
+	}
+	total, err := s.alertRepo.CountActiveAlerts()
+	if err != nil {
+		return nil, 0, err
+	}
+	return alerts, total, nil
+}
+
+func (s *AlertService) ListRules(page, pageSize int) ([]model.AlertRule, int, error) {
  	return s.alertRepo.ListRules(page, pageSize)
  }
  
@@ -25,10 +37,10 @@
  	return s.alertRepo.CreateRule(rule)
  }
  
- func (s *AlertService) ConfirmAlert(id, userID int64) error {
- 	return s.alertRepo.ConfirmAlert(id, userID)
- }
- 
- func (s *AlertService) ResolveAlert(id int64, note string) error {
- 	return s.alertRepo.ResolveAlert(id, note)
- }
+func (s *AlertService) ConfirmAlert(id, userID int64) error {
+	return s.alertRepo.ConfirmAlert(id, userID)
+}
+
+func (s *AlertService) ResolveAlert(id, userID int64, note string) error {
+	return s.alertRepo.ResolveAlert(id, userID, note)
+}

@@ -13,6 +13,7 @@ export default function EnergyDashboard() {
   const [summary, setSummary] = useState<{ energy_type: string; total_value: number; unit: string }[]>([])
   const [types, setTypes] = useState<any[]>([])
   const [alerts, setAlerts] = useState<any[]>([])
+  const [alertTotal, setAlertTotal] = useState(0)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -23,7 +24,8 @@ export default function EnergyDashboard() {
         ])
         setSummary(sr.data || [])
         setTypes(tr.data || [])
-        setAlerts(ar.data || [])
+        setAlerts(ar.data?.alerts || [])
+        setAlertTotal(ar.data?.total || 0)
       } catch {}
       setLoading(false)
     }
@@ -44,7 +46,7 @@ export default function EnergyDashboard() {
   }))
 
   const navigate = useNavigate()
-  const alertCount = alerts.length
+  const alertCount = alertTotal
   const displayCount = alertCount > 99 ? '99+' : String(alertCount)
   const hasAlerts = alertCount > 0
   const alertChange = hasAlerts

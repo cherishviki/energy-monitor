@@ -53,6 +53,12 @@
 	return alerts, total, nil
 }
 
+func (r *AlertRepo) CountActiveAlerts() (int, error) {
+	var total int
+	err := r.db.QueryRow("SELECT COUNT(*) FROM alerts WHERE status = 'unconfirmed'").Scan(&total)
+	return total, err
+}
+
 func (r *AlertRepo) ListActiveAlerts(limit int) ([]model.Alert, error) {
 	if limit <= 0 {
 		limit = 50
