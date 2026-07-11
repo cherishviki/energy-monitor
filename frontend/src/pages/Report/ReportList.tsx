@@ -1,5 +1,5 @@
 ﻿import { useEffect, useState } from 'react'
- import { getReports, generateReport, downloadReport, deleteReport } from '../../services/report'
+ import { getReports, generateReport, downloadReport, viewReport, deleteReport } from '../../services/report'
 import { formatDateTime } from '../../utils/format'
  import { FileText, Plus, X, Download, Trash2 } from 'lucide-react'
 
@@ -91,6 +91,8 @@ export default function ReportList() {
                      <td style={{ textAlign: 'center' }}>
                      {r.status === 'completed' && (
                         <button className="btn-secondary" style={{ padding: '2px 8px', fontSize: 12 }}
+                          onClick={() => viewReport(r.id)}><FileText size={13} /> 查看</button>
+                        <button className="btn-secondary" style={{ padding: '2px 8px', fontSize: 12, marginLeft: 4 }}
                           onClick={() => downloadReport(r.id, r.report_name)}><Download size={13} /> 下载</button>
                       )}
                       <button className="btn-danger" style={{ padding: '2px 8px', fontSize: 12, marginLeft: 4 }}
