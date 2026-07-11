@@ -53,7 +53,6 @@ export default function ReportList() {
               <input type="date" className="form-input" value={form.period_end}
                 onChange={(e) => setForm({ ...form, period_end: e.target.value })} />
             </div>
-            <div className="form-group" style={{ margin: 0 }}>
             <button onClick={handleGenerate} className="btn-primary" style={{ marginBottom: 1 }}>
               <FileText size={16} /> 生成
             </button>
