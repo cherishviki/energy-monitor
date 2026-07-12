@@ -1,9 +1,11 @@
  package postgres
  
- import (
- 	"database/sql"
- 	"github.com/energy-monitor/backend/internal/model"
- )
+import (
+	"database/sql"
+	"fmt"
+	"strings"
+	"github.com/energy-monitor/backend/internal/model"
+)
  
  type AlertRepo struct {
  	db *sql.DB
@@ -33,11 +35,48 @@
  	return rules, total, nil
  }
  
- func (r *AlertRepo) ListAlerts(page, pageSize int) ([]model.Alert, int, error) {
- 	var total int
- 	r.db.QueryRow("SELECT COUNT(*) FROM alerts").Scan(&total)
+func (r *AlertRepo) ListAlerts(page, pageSize int, severity, startDate, endDate string) ([]model.Alert, int, error) {
+	var total int
+
+	// Build dynamic WHERE clause
+	var conditions []string
+	var args []interface{}
+
+	argIdx := 0
+	if severity != "" {
+		argIdx++
+		conditions = append(conditions, fmt.Sprintf("severity = $%d", argIdx))
+		args = append(args, severity)
+	}
+	if startDate != "" {
+		argIdx++
+		conditions = append(conditions, fmt.Sprintf("alert_time >= $%d", argIdx))
+		args = append(args, startDate)
+	}
+	if endDate != "" {
+		argIdx++
+		conditions = append(conditions, fmt.Sprintf("alert_time <= $%d", argIdx))
+		args = append(args, endDate)
+	}
+
+	where := ""
+	if len(conditions) > 0 {
+		where = " WHERE " + strings.Join(conditions, " AND ")
+	}
+
+	r.db.QueryRow("SELECT COUNT(*) FROM alerts"+where, args...).Scan(&total)
+
 	offset := (page - 1) * pageSize
-	rows, err := r.db.Query("SELECT id, rule_id, device_id, alert_time, actual_value, threshold_value, COALESCE(message,''), status, severity, confirmed_by, confirmed_at, resolved_by, resolved_at, COALESCE(resolution_note,'') FROM alerts ORDER BY CASE WHEN status='unconfirmed' THEN 0 WHEN status='confirmed' THEN 1 ELSE 2 END, alert_time DESC LIMIT $1 OFFSET $2", pageSize, offset)
+
+	argIdx++
+	limitArg := argIdx
+	argIdx++
+	offsetArg := argIdx
+	args = append(args, pageSize, offset)
+
+	dataQuery := fmt.Sprintf("SELECT id, rule_id, device_id, alert_time, actual_value, threshold_value, COALESCE(message,''), status, severity, confirmed_by, confirmed_at, resolved_by, resolved_at, COALESCE(resolution_note,'') FROM alerts%s ORDER BY CASE WHEN status='unconfirmed' THEN 0 WHEN status='confirmed' THEN 1 ELSE 2 END, alert_time DESC LIMIT $%d OFFSET $%d", where, limitArg, offsetArg)
+
+	rows, err := r.db.Query(dataQuery, args...)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -57,6 +96,24 @@ func (r *AlertRepo) CountActiveAlerts() (int, error) {
 	var total int
 	err := r.db.QueryRow("SELECT COUNT(*) FROM alerts WHERE status IN ('unconfirmed', 'confirmed')").Scan(&total)
 	return total, err
+}
+
+func (r *AlertRepo) CountBySeverity() (map[string]int, error) {
+	rows, err := r.db.Query("SELECT severity, COUNT(*) FROM alerts GROUP BY severity")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	counts := map[string]int{"critical": 0, "warning": 0, "info": 0}
+	for rows.Next() {
+		var sev string
+		var cnt int
+		if err := rows.Scan(&sev, &cnt); err != nil {
+			return nil, err
+		}
+		counts[sev] = cnt
+	}
+	return counts, nil
 }
 
 func (r *AlertRepo) ListActiveAlerts(limit int) ([]model.Alert, error) {

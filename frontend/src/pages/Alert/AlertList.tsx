@@ -1,4 +1,4 @@
- import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
  import { getAlerts, confirmAlert, resolveAlert } from '../../services/alert'
  import { formatDateTime, formatNumber } from '../../utils/format'
  import { ALERT_SEVERITY } from '../../utils/constants'
@@ -11,16 +11,35 @@
   const [loading, setLoading] = useState(true)
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
   const [jumpPage, setJumpPage] = useState('')
+  const [severityFilter, setSeverityFilter] = useState('')
+  const [startDateFilter, setStartDateFilter] = useState('')
+  const [endDateFilter, setEndDateFilter] = useState('')
+  const [critCount, setCritCount] = useState(0)
+  const [warnCount, setWarnCount] = useState(0)
+  const [infoCount, setInfoCount] = useState(0)
+
+  const filterBySeverity = (sev: string) => {
+    setSeverityFilter(sev)
+    setPage(1)
+  }
 
   const load = async () => {
-     setLoading(true)
-     try { const r = await getAlerts(page, pageSize); setAlerts(r.data || []); setTotal(r.meta?.total || 0) } catch {}
+    setLoading(true)
+    try {
+      const r = await getAlerts(page, pageSize, severityFilter, startDateFilter, endDateFilter)
+      setAlerts(r.data?.alerts || [])
+      setTotal(r.meta?.total || 0)
+      const sc = r.data?.severity_counts || {}
+      setCritCount(sc.critical || 0)
+      setWarnCount(sc.warning || 0)
+      setInfoCount(sc.info || 0)
+    } catch {}
     setLoading(false)
-    }
- 
-   useEffect(() => { load() }, [page])
- 
-  const sortedAlerts = [...alerts].sort((a: any, b: any) => {
+  }
+
+  useEffect(() => { load() }, [page, severityFilter, startDateFilter, endDateFilter])
+
+	const sortedAlerts = [...alerts].sort((a: any, b: any) => {
      const order: Record<string, number> = { confirmed: 1, unconfirmed: 0, resolved: 2 }
     return (order[a.status] || 0) - (order[b.status] || 0)
   })
@@ -50,8 +69,27 @@
    if (loading) return <div style={{ padding: 24, textAlign: 'center', color: 'var(--color-text-muted)' }}>加载中...</div>
  
    return (
-     <div>
-             <h3 className="page-heading">告警记录</h3>
+    <div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-md)' }}>
+        <h3 className="page-heading" style={{ margin: 0 }}>告警记录</h3>
+        <div style={{ display: 'flex', gap: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 12px', background: '#FEF2F2', borderRadius: 6, fontSize: 13 }}>
+            <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--color-danger)' }} />
+            <span>严重</span>
+            <strong style={{ fontSize: 14, color: 'var(--color-danger)' }}>{critCount}</strong>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 12px', background: '#FFFBEB', borderRadius: 6, fontSize: 13 }}>
+            <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--color-warning)' }} />
+            <span>警告</span>
+            <strong style={{ fontSize: 14, color: '#D97706' }}>{warnCount}</strong>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 12px', background: '#EFF6FF', borderRadius: 6, fontSize: 13 }}>
+            <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--color-info)' }} />
+            <span>提示</span>
+            <strong style={{ fontSize: 14, color: '#2563EB' }}>{infoCount}</strong>
+          </div>
+        </div>
+      </div>
       {selectedIds.size > 0 && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12, padding: '8px 14px', background: 'var(--color-bg)', borderRadius: 'var(--radius-sm)' }}>
           <span style={{ fontSize: 13, color: 'var(--color-text)' }}>已选择 {selectedIds.size} 条</span>
@@ -59,6 +97,35 @@
           <button className="btn-danger" style={{ padding: '4px 14px', fontSize: 12 }} onClick={handleBatchResolve}>批量解除</button>
         </div>
       )}
+
+             {/* Filter bar */}
+  <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+        <button onClick={() => filterBySeverity('')}
+          className="btn-secondary"
+          style={{ padding: '4px 12px', fontSize: 12, background: severityFilter === '' ? 'var(--color-primary)' : '', color: severityFilter === '' ? '#fff' : '' }}>全部</button>
+        <button onClick={() => filterBySeverity('critical')}
+          className="btn-secondary"
+          style={{ padding: '4px 12px', fontSize: 12, background: severityFilter === 'critical' ? 'var(--color-primary)' : '', color: severityFilter === 'critical' ? '#fff' : 'var(--color-danger)' }}>严重</button>
+        <button onClick={() => filterBySeverity('warning')}
+          className="btn-secondary"
+          style={{ padding: '4px 12px', fontSize: 12, background: severityFilter === 'warning' ? 'var(--color-primary)' : '', color: severityFilter === 'warning' ? '#fff' : '#D97706' }}>警告</button>
+        <button onClick={() => filterBySeverity('info')}
+          className="btn-secondary"
+          style={{ padding: '4px 12px', fontSize: 12, background: severityFilter === 'info' ? 'var(--color-primary)' : '', color: severityFilter === 'info' ? '#fff' : '#2563EB' }}>提示</button>
+        <input type="date" value={startDateFilter}
+          onChange={e => { setStartDateFilter(e.target.value); setPage(1); load() }}
+          style={{ padding: '2px 8px', fontSize: 12, border: '1px solid var(--color-border)', borderRadius: 4 }}
+          placeholder="开始" />
+        <input type="date" value={endDateFilter}
+          onChange={e => { setEndDateFilter(e.target.value); setPage(1); load() }}
+          style={{ padding: '2px 8px', fontSize: 12, border: '1px solid var(--color-border)', borderRadius: 4 }}
+          placeholder="结束" />
+        {(severityFilter || startDateFilter || endDateFilter) && (
+          <button onClick={() => { setSeverityFilter(''); setStartDateFilter(''); setEndDateFilter(''); setPage(1) }}
+            className="btn-danger"
+            style={{ padding: '4px 12px', fontSize: 12 }}>清除</button>
+        )}
+      </div>
 
        <table className="data-table">
          <thead>

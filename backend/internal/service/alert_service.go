@@ -13,8 +13,8 @@
  	return &AlertService{alertRepo: repo}
  }
  
-func (s *AlertService) ListAlerts(page, pageSize int) ([]model.Alert, int, error) {
-	return s.alertRepo.ListAlerts(page, pageSize)
+func (s *AlertService) ListAlerts(page, pageSize int, severity, startDate, endDate string) ([]model.Alert, int, error) {
+	return s.alertRepo.ListAlerts(page, pageSize, severity, startDate, endDate)
 }
 
 func (s *AlertService) ListActiveAlerts(limit int) ([]model.Alert, int, error) {
@@ -39,6 +39,10 @@ func (s *AlertService) ListRules(page, pageSize int) ([]model.AlertRule, int, er
  
 func (s *AlertService) ConfirmAlert(id, userID int64) error {
 	return s.alertRepo.ConfirmAlert(id, userID)
+}
+
+func (s *AlertService) CountBySeverity() (map[string]int, error) {
+	return s.alertRepo.CountBySeverity()
 }
 
 func (s *AlertService) ResolveAlert(id, userID int64, note string) error {

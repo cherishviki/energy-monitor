@@ -18,16 +18,33 @@
  	return &AlertHandler{svc: svc}
  }
  
- func (h *AlertHandler) ListAlerts(c *gin.Context) {
- 	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
- 	pageSize, _ := strconv.Atoi(c.DefaultQuery("page_size", "20"))
- 	alerts, total, err := h.svc.ListAlerts(page, pageSize)
- 	if err != nil {
- 		response.ServerError(c, err.Error())
- 		return
- 	}
- 	response.SuccessPaginated(c, alerts, total, page, pageSize)
- }
+func (h *AlertHandler) ListAlerts(c *gin.Context) {
+	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
+	pageSize, _ := strconv.Atoi(c.DefaultQuery("page_size", "20"))
+	severity := c.DefaultQuery("severity", "")
+	startDate := c.DefaultQuery("start_date", "")
+	endDate := c.DefaultQuery("end_date", "")
+	alerts, total, err := h.svc.ListAlerts(page, pageSize, severity, startDate, endDate)
+	if err != nil {
+		response.ServerError(c, err.Error())
+		return
+	}
+
+	sevCounts, _ := h.svc.CountBySeverity()
+	c.JSON(200, gin.H{
+		"code":    0,
+		"message": "success",
+		"data": gin.H{
+			"alerts":          alerts,
+			"severity_counts": sevCounts,
+		},
+		"meta": gin.H{
+			"total":     total,
+			"page":      page,
+			"page_size": pageSize,
+		},
+	})
+}
 
 func (h *AlertHandler) ListActive(c *gin.Context) {
 	active, total, err := h.svc.ListActiveAlerts(100)
