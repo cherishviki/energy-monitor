@@ -1,40 +1,41 @@
-﻿ services:
-   postgres:
-     image: postgres:15-alpine
-     environment:
-       POSTGRES_DB: energy_monitor
-       POSTGRES_USER: em_user
-       POSTGRES_PASSWORD: ${DB_PASSWORD:-em_password}
-     ports:
-       - "5432:5432"
-     volumes:
-       - pg_data:/var/lib/postgresql/data
-     healthcheck:
-       test: ["CMD-SHELL", "pg_isready -U em_user -d energy_monitor"]
-       interval: 3s
-       retries: 10
-       start_period: 10s
- 
-   redis:
-     image: redis:7-alpine
-     ports:
-       - "6379:6379"
- 
-   backend:
-     build: ./backend
-     ports:
-       - "8080:8080"
-     depends_on:
-       postgres:
-         condition: service_healthy
-     restart: always
-     environment:
-       DB_HOST: postgres
-       DB_PORT: "5432"
-       DB_USER: em_user
-       DB_PASSWORD: ${DB_PASSWORD:-em_password}
-       REDIS_HOST: redis
- 
- volumes:
-   pg_data:
-   redis_data:
+﻿services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: energy_monitor
+      POSTGRES_USER: em_user
+      POSTGRES_PASSWORD: em_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U em_user -d energy_monitor"]
+      interval: 3s
+      retries: 10
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  backend:
+    build: ./backend
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: always
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: em_user
+      DB_PASSWORD: em_password
+      REDIS_HOST: redis
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      TZ: Asia/Shanghai
+
+volumes:
+  pg_data:

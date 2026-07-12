@@ -20,6 +20,7 @@ import (
 type AIHandler struct {
 	db          *sql.DB
 	aiEngineURL string
+	deepSeekKey string
 	httpClient  *http.Client
 }
 
@@ -28,7 +29,7 @@ func NewAIHandler(db *sql.DB, aiCfg *config.AIConfig) *AIHandler {
 	if url == "" {
 		url = "http://localhost:8000"
 	}
-	return &AIHandler{db: db, aiEngineURL: url, httpClient: &http.Client{Timeout: 1 * time.Second}}
+	return &AIHandler{db: db, aiEngineURL: url, deepSeekKey: aiCfg.DeepSeekAPIKey, httpClient: &http.Client{Timeout: 1 * time.Second}}
 }
 
 type AIAnomaly struct {
@@ -101,6 +102,22 @@ func (h *AIHandler) AnomalyCurrent(c *gin.Context) {
 	for _, a := range simAlerts {
 		anomalies = append(anomalies, AIAnomaly{Type: a.Severity, Message: a.Message, Severity: a.Severity, Current: a.Actual, Expected: a.Threshold})
 	}
+
+	// Fallback: query database for recent unresolved alerts
+	if len(anomalies) == 0 && h.db != nil {
+		rows, err := h.db.Query("SELECT severity, COALESCE(message,''), actual_value, threshold_value FROM alerts WHERE status IN ('unconfirmed','confirmed') AND alert_time >= NOW() - INTERVAL '1 hour' ORDER BY alert_time DESC LIMIT 20")
+		if err == nil {
+			defer rows.Close()
+			for rows.Next() {
+				var sev, msg string
+				var cur, thr float64
+				if err := rows.Scan(&sev, &msg, &cur, &thr); err == nil {
+					anomalies = append(anomalies, AIAnomaly{Type: sev, Message: msg, Severity: sev, Current: cur, Expected: thr})
+				}
+			}
+		}
+	}
+
 	if len(anomalies) == 0 {
 		response.Success(c, gin.H{"status": "normal", "message": "当前能耗状态正常", "anomalies": []AIAnomaly{}})
 		return
