@@ -2,8 +2,7 @@
  import { MainLayout } from './components/Layout/MainLayout'
  import Login from './pages/Login/Login'
  import EnergyDashboard from './pages/Dashboard/EnergyDashboard'
- import MultiDimAnalysis from './pages/Analysis/MultiDimAnalysis'
- import TrendAnalysis from './pages/Analysis/TrendAnalysis'
+ import AnalysisIndex from './pages/Analysis/AnalysisIndex'
  import AlertList from './pages/Alert/AlertList'
  import AlertRules from './pages/Alert/AlertRules'
  import ReportList from './pages/Report/ReportList'
@@ -27,8 +26,7 @@
        <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
          <Route index element={<Navigate to="/dashboard" replace />} />
          <Route path="dashboard" element={<EnergyDashboard />} />
-         <Route path="analysis/multi-dim" element={<MultiDimAnalysis />} />
-        <Route path="analysis/trend" element={<TrendAnalysis />} />
+         <Route path="analysis" element={<AnalysisIndex />} />
          <Route path='analysis/ai' element={<AIInsights />} />
          <Route path="alert" element={<AlertList />} />
          <Route path="alert/rules" element={<AlertRules />} />
@@ -41,4 +39,3 @@
      </Routes>
    )
  }
-

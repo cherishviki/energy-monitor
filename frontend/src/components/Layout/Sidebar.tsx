@@ -2,7 +2,7 @@
 import { useUIStore } from '../../store/uiStore'
 import { useAuthStore } from '../../store/authStore'
 import {
-  LayoutDashboard, BarChart3, TrendingUp, Brain,
+  LayoutDashboard, BarChart3, Brain,
   Bell, Shield, FileText, Cpu, Users, Factory, Gauge,
   ChevronLeft, ChevronRight
 } from 'lucide-react'
@@ -16,8 +16,7 @@ interface MenuItem {
 
 const allMenuItems: MenuItem[] = [
   { path: '/dashboard', label: '能耗看板', icon: <LayoutDashboard size={18} />, roles: [1, 2, 3, 4] },
-  { path: '/analysis/multi-dim', label: '多维分析', icon: <BarChart3 size={18} />, roles: [1, 2, 3] },
-  { path: '/analysis/trend', label: '趋势分析', icon: <TrendingUp size={18} />, roles: [1, 2, 3] },
+  { path: '/analysis', label: '能耗分析', icon: <BarChart3 size={18} />, roles: [1, 2, 3] },
   { path: '/analysis/ai', label: 'AI 智能分析', icon: <Brain size={18} />, roles: [1, 2] },
   { path: '/alert', label: '告警管理', icon: <Bell size={18} />, roles: [1, 2, 3] },
   { path: '/alert/rules', label: '告警规则', icon: <Shield size={18} />, roles: [1, 2] },
@@ -105,5 +104,4 @@ export default function Sidebar() {
     </aside>
   )
 }
-
 
