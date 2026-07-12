@@ -91,7 +91,7 @@ func Start(db *sql.DB) {
 
 	// Start live simulation loop
 	go func() {
-		ticker := time.NewTicker(30 * time.Second)
+		ticker := time.NewTicker(10 * time.Second)
 		defer ticker.Stop()
 
 		for range ticker.C {
@@ -123,24 +123,28 @@ func simulateTick(db *sql.DB) {
 		// Calculate current value
 		current := cfg.baseLoad * float64(deviceCount) * hourFactor * noise
 
-		// Occasional anomaly (5% chance)
-		if rand.Float64() < 0.05 {
-			spike := 1.5 + rand.Float64()*1.0
-			current *= spike
+	// Occasional anomaly (5% chance)
+	if rand.Float64() < 0.005 {
+		spike := 1.5 + rand.Float64()*1.0
+		current *= spike
 
-			// Generate alert
-			alertThreshold := cfg.baseLoad * float64(deviceCount) * 1.8
-			alertCounter++
+		// Random offset (0-30s) to spread alert timestamps across the tick interval
+		randomOffset := time.Duration(rand.Intn(30)) * time.Second
+		alertTime := now.Add(-randomOffset)
+
+		// Generate alert
+		alertThreshold := cfg.baseLoad * float64(deviceCount) * 1.8
+		alertCounter++
 			alert := SimulatedAlert{
 				ID:        alertCounter,
 				DeviceID:  int64(rand.Intn(8) + 1),
-				Message:   cfg.typeName + "消耗异常偏高（" + formatFloat(current) + cfg.unit + "）",
-				Severity:  randomSeverity(),
-				Actual:    math.Round(current*100) / 100,
-				Threshold: math.Round(alertThreshold*100) / 100,
-				AlertTime: now.Format("2006-01-02 15:04:05"),
-				Status:    "unconfirmed",
-			}
+		Message:   cfg.typeName + "消耗异常偏高（" + formatFloat(current) + cfg.unit + "）",
+		Severity:  randomSeverity(),
+		Actual:    math.Round(current*100) / 100,
+		Threshold: math.Round(alertThreshold*100) / 100,
+		AlertTime: alertTime.Format("2006-01-02 15:04:05"),
+		Status:    "unconfirmed",
+	}
 			State.Alerts = append([]SimulatedAlert{alert}, State.Alerts...)
 			if len(State.Alerts) > 50 {
 				State.Alerts = State.Alerts[:50]
@@ -148,11 +152,20 @@ func simulateTick(db *sql.DB) {
 
 			// Also write alert to database
 			if db != nil {
-				_, err := db.Exec(
- 					`INSERT INTO alerts (rule_id, device_id, alert_time, actual_value, threshold_value, status, severity, message)
- 					 VALUES($1,$2,NOW(),$3,$4,$5,$6,$7)`,
- 					1, alert.DeviceID, alert.Actual, alert.Threshold, "unconfirmed", alert.Severity, alert.Message)
+				var ruleID int64
+				err := db.QueryRow("SELECT id FROM alert_rules WHERE device_id = $1 ORDER BY id LIMIT 1", alert.DeviceID).Scan(&ruleID)
 				if err != nil {
+					// Fallback: get any rule
+					err = db.QueryRow("SELECT id FROM alert_rules ORDER BY id LIMIT 1").Scan(&ruleID)
+					if err != nil {
+						ruleID = 1 // last resort fallback
+					}
+				}
+			_, err = db.Exec(
+				`INSERT INTO alerts (rule_id, device_id, alert_time, actual_value, threshold_value, status, severity, message)
+				 VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,
+				ruleID, alert.DeviceID, alertTime, alert.Actual, alert.Threshold, "unconfirmed", alert.Severity, alert.Message)
+			if err != nil {
 					logger.Error.Printf("[simulator] db alert insert: %v", err)
 				}
 			}
@@ -333,9 +346,9 @@ func getEnergyTypeID(typeCode string) int64 {
 
 func randomSeverity() string {
 	r := rand.Float64()
-	if r < 0.3 {
+	if r < 0.17 {
 		return "critical"
-	} else if r < 0.7 {
+	} else if r < 0.48 {
 		return "warning"
 	}
 	return "info"
