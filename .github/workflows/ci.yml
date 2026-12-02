@@ -1,0 +1,66 @@
+name: ci
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+jobs:
+  backend:
+    name: Go 编译与静态检查
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+          cache: true
+          cache-dependency-path: backend/go.sum
+      - name: 编译
+        working-directory: backend
+        run: go build -mod=vendor ./...
+      - name: go vet
+        working-directory: backend
+        run: go vet -mod=vendor ./...
+      # 仓库里的 .go 文件是 CRLF 行尾（Windows 编辑所致），gofmt 会把它们全部标出来，
+      # 因此这里只做提示、不阻断构建。
+      - name: gofmt 提示（不阻断）
+        working-directory: backend
+        run: |
+          out=$(gofmt -l cmd internal pkg || true)
+          if [ -n "$out" ]; then
+            echo "::warning::以下文件未通过 gofmt（多为 CRLF 行尾，不影响编译）"
+            echo "$out"
+          fi
+
+  frontend:
+    name: 前端类型检查与构建
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: 安装依赖
+        working-directory: frontend
+        run: npm ci
+      - name: 构建（含 tsc -b）
+        working-directory: frontend
+        run: npm run build
+
+  ai-engine:
+    name: AI 引擎依赖锁定校验
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: uv.lock 与 pyproject.toml 是否一致
+        working-directory: ai-engine
+        run: uv lock --check
+      - name: 依赖是否可解析（dry-run，不下载）
+        working-directory: ai-engine
+        run: uv sync --frozen --dry-run
