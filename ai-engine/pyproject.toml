@@ -1,0 +1,17 @@
+[project]
+name = "energy-monitor-ai-engine"
+version = "2.0.0"
+description = "工业能源监控系统 AI 引擎：异常检测 / 负荷预测 / 能效评分"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.111.0",
+    "uvicorn==0.30.1",
+    "pydantic==2.7.4",
+    "numpy==1.26.4",
+    "scikit-learn==1.5.1",
+    "pandas==2.2.2",
+    "httpx==0.27.0",
+]
+
+[tool.uv]
+package = false

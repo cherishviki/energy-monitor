@@ -2,3 +2,5 @@
  *.pyc
  .git
  *.md
+
+.venv
