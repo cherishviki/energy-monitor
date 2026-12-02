@@ -8,12 +8,11 @@ import (
 	"github.com/energy-monitor/backend/internal/api/handler"
 	"github.com/energy-monitor/backend/internal/api/middleware"
 	"github.com/energy-monitor/backend/internal/repository/postgres"
-	"github.com/energy-monitor/backend/internal/repository/tdengine"
 	"github.com/energy-monitor/backend/internal/service"
 	"github.com/energy-monitor/backend/pkg/config"
 )
 
-func Setup(r *gin.Engine, cfg *config.Config, pgRepo *postgres.AllRepos, tdRepo *tdengine.ReadingRepo, pgDB *sql.DB) {
+func Setup(r *gin.Engine, cfg *config.Config, pgRepo *postgres.AllRepos, pgDB *sql.DB) {
 	middleware.InitJWTSecret(cfg.JWT.Secret)
 	r.Use(middleware.CORS())
 	r.Use(middleware.RequestLogger())
@@ -33,7 +32,6 @@ func Setup(r *gin.Engine, cfg *config.Config, pgRepo *postgres.AllRepos, tdRepo 
 	prodH := handler.NewProductionHandler(prodSvc)
  	reportH := handler.NewReportHandler(reportSvc, pgDB)
 	aiH := handler.NewAIHandler(pgDB, &cfg.AI)
-	_ = tdRepo
 
 	api := r.Group("/api/v1")
 	{
@@ -71,6 +69,7 @@ func Setup(r *gin.Engine, cfg *config.Config, pgRepo *postgres.AllRepos, tdRepo 
 			protected.GET("/ai/efficiency", aiH.EfficiencyScore)
 			protected.GET("/ai/forecast", aiH.Forecast)
 			protected.GET("/ai/recommend", aiH.RecommendPlan)
+			protected.POST("/ai/copilot", aiH.Copilot)
 
 			protected.GET("/devices", deviceH.List)
 			protected.GET("/devices/:id", deviceH.Get)

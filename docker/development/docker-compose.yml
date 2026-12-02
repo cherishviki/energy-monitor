@@ -9,17 +9,5 @@
        - "5432:5432"
      volumes:
        - pg_data:/var/lib/postgresql/data
-   tdengine:
-     image: tdengine/tdengine:3.3.1.0
-     ports:
-       - "6030:6030"
-       - "6041:6041"
-     volumes:
-       - td_data:/var/lib/taos
-   redis:
-     image: redis:7-alpine
-     ports:
-       - "6379:6379"
- volumns:
+ volumes:
    pg_data:
-   td_data:

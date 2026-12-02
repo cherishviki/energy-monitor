@@ -9,8 +9,6 @@ import (
 type Config struct {
 	Server   ServerConfig   `yaml:"server"`
 	Database DatabaseConfig `yaml:"database"`
-	TDengine TDengineConfig `yaml:"tdengine"`
-	Redis    RedisConfig    `yaml:"redis"`
 	JWT      JWTConfig      `yaml:"jwt"`
 	AI       AIConfig       `yaml:"ai"`
 }
@@ -27,22 +25,13 @@ type DatabaseConfig struct {
 	DBName   string `yaml:"dbname"`
 }
 
-type TDengineConfig struct {
-	Host string `yaml:"host"`
-	Port string `yaml:"port"`
-}
-
-type RedisConfig struct {
-	Host string `yaml:"host"`
-	Port string `yaml:"port"`
-}
-
 type JWTConfig struct {
 	Secret string `yaml:"secret"`
 }
 
 type AIConfig struct {
-	BaseURL string `yaml:"base_url"`
+	BaseURL        string `yaml:"base_url"`
+	DeepSeekAPIKey string `yaml:"deepseek_api_key"`
 }
 
 func Load(path string) (*Config, error) {
@@ -66,11 +55,11 @@ func Load(path string) (*Config, error) {
 	if v := os.Getenv("DB_PASSWORD"); v != "" {
 		cfg.Database.Password = v
 	}
-	if v := os.Getenv("REDIS_HOST"); v != "" {
-		cfg.Redis.Host = v
-	}
 	if v := os.Getenv("JWT_SECRET"); v != "" {
 		cfg.JWT.Secret = v
+	}
+	if v := os.Getenv("DEEPSEEK_API_KEY"); v != "" {
+		cfg.AI.DeepSeekAPIKey = v
 	}
 	return &cfg, nil
 }

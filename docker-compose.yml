@@ -15,11 +15,6 @@
       retries: 10
       start_period: 10s
 
-  redis:
-    image: redis:7-alpine
-    ports:
-      - "6379:6379"
-
   backend:
     build: ./backend
     ports:
@@ -33,7 +28,6 @@
       DB_PORT: "5432"
       DB_USER: em_user
       DB_PASSWORD: em_password
-      REDIS_HOST: redis
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
       TZ: Asia/Shanghai
 

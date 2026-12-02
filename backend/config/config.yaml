@@ -8,14 +8,6 @@
    password: "em_password"
    dbname: "energy_monitor"
  
- tdengine:
-   host: "localhost"
-   port: "6030"
- 
- redis:
-   host: "localhost"
-   port: "6379"
- 
  jwt:
    secret: "energy-monitor-jwt-secret-change-in-production"
  

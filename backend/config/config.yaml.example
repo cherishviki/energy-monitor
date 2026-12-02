@@ -6,12 +6,6 @@
    user: "em_user"
    password: "change_me"
    dbname: "energy_monitor"
- tdengine:
-   host: "localhost"
-   port: "6030"
- redis:
-   host: "localhost"
-   port: "6379"
  jwt:
    secret: "change-me-to-a-random-secret-key"
  ai:

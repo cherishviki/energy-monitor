@@ -15,9 +15,7 @@ import (
 	database "github.com/energy-monitor/backend/pkg/database"
 
 	"github.com/energy-monitor/backend/internal/repository/postgres"
-	"github.com/energy-monitor/backend/internal/repository/tdengine"
 	"github.com/energy-monitor/backend/pkg/config"
-	"github.com/energy-monitor/backend/pkg/redis"
 )
 
 func main() {
@@ -52,19 +50,10 @@ func main() {
 		seedSampleApplications(pgDB)
 	}
 
-	rdb, err := redis.NewRedis(&cfg.Redis)
-	if err != nil {
-		log.Printf("WARNING: Redis not available: %v", err)
-	}
-	_ = rdb
-
-	var tdRepo *tdengine.ReadingRepo
-	_ = tdRepo
-
 	pgRepo := postgres.NewAllRepos(pgDB)
 
 	r := gin.Default()
-	router.Setup(r, cfg, pgRepo, tdRepo, pgDB)
+	router.Setup(r, cfg, pgRepo, pgDB)
 
 	addr := fmt.Sprintf(":%s", cfg.Server.Port)
 	log.Printf("Server starting on %s", addr)
