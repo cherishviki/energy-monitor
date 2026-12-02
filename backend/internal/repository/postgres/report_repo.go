@@ -50,7 +50,12 @@ func (r *ReportRepo) Create(rpt *model.Report) (int64, error) {
  	return &rpt, nil
  }
  
- func (r *ReportRepo) UpdateFilePath(id int64, filePath string) error {
- 	_, err := r.db.Exec("UPDATE reports SET file_path=$1, status='completed' WHERE id=$2", filePath, id)
+func (r *ReportRepo) UpdateFilePath(id int64, filePath string) error {
+	_, err := r.db.Exec("UPDATE reports SET file_path=$1, status='completed' WHERE id=$2", filePath, id)
+	return err
+}
+ 
+ func (r *ReportRepo) Delete(id int64) error {
+ 	_, err := r.db.Exec("DELETE FROM reports WHERE id=$1", id)
  	return err
  }

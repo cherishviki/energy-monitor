@@ -1,7 +1,11 @@
  import api from './api'
  
- export async function getAlerts(page = 1, pageSize = 20) {
-   const res = await api.get('/alerts', { params: { page, page_size: pageSize } })
+ export async function getAlerts(page = 1, pageSize = 20, severity = "", startDate = "", endDate = "") {
+   const params: any = { page, page_size: pageSize }
+  if (severity) params.severity = severity
+  if (startDate) params.start_date = startDate
+  if (endDate) params.end_date = endDate
+  const res = await api.get('/alerts', { params })
    return res.data
  }
  

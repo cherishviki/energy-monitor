@@ -1,4 +1,4 @@
-import { useState } from "react"
+﻿import { useState } from "react"
 import DateRangePicker from "../../components/Common/DateRangePicker"
 import EnergyBarChart from "../../components/Charts/EnergyBarChart"
 import EnergyLineChart from "../../components/Charts/EnergyLineChart"
@@ -11,25 +11,25 @@ export default function AnalysisIndex() {
   const [end, setEnd] = useState("2026-12-31")
 
   const mockData = [
-    { name: "??A", value: 1280 },
-    { name: "??B", value: 960 },
-    { name: "??C", value: 1420 },
-    { name: "??D", value: 750 },
+    { name: "产线A", value: 1280 },
+    { name: "产线B", value: 960 },
+    { name: "产线C", value: 1420 },
+    { name: "产线D", value: 750 },
   ]
 
   const mockTrend = Array.from({ length: 12 }, (_, i) => ({
-    time: `${2026}-${String(i + 1).padStart(2, "0")}`,
+    time: "2026-" + String(i + 1).padStart(2, "0"),
     value: Math.round(800 + Math.random() * 400),
   }))
 
   const tabs: { key: TabKey; label: string }[] = [
-    { key: "multi", label: "????" },
-    { key: "trend", label: "????" },
+    { key: "multi", label: "产线对比" },
+    { key: "trend", label: "能耗趋势" },
   ]
 
   return (
     <div>
-      <h3 className="page-heading">????</h3>
+      <h3 className="page-heading">能耗分析</h3>
       <div style={{ marginBottom: 16 }}>
         <DateRangePicker start={start} end={end} onChange={(s, e) => { setStart(s); setEnd(e) }} />
       </div>
@@ -52,12 +52,12 @@ export default function AnalysisIndex() {
 
       {activeTab === "multi" && (
         <div style={{ background: "var(--color-surface)", padding: "var(--space-lg)", borderRadius: "var(--radius-sm)" }}>
-          <EnergyBarChart data={mockData} title="???????" />
+          <EnergyBarChart data={mockData} title="各产线能耗对比" />
         </div>
       )}
       {activeTab === "trend" && (
         <div style={{ background: "var(--color-surface)", padding: "var(--space-lg)", borderRadius: "var(--radius-sm)" }}>
-          <EnergyLineChart data={mockTrend} title="??????" unit="kWh" />
+          <EnergyLineChart data={mockTrend} title="月度能耗趋势" unit="kWh" />
         </div>
       )}
     </div>

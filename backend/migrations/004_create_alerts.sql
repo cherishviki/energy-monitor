@@ -21,8 +21,9 @@
      threshold_value NUMERIC(16,4) DEFAULT 0,
      message TEXT DEFAULT '',
      status VARCHAR(16) DEFAULT 'unconfirmed',
-     confirmed_by BIGINT REFERENCES users(id),
-     confirmed_at TIMESTAMPTZ,
-     resolved_at TIMESTAMPTZ,
-     resolution_note TEXT DEFAULT ''
+    confirmed_by BIGINT REFERENCES users(id),
+    confirmed_at TIMESTAMPTZ,
+    resolved_by BIGINT REFERENCES users(id),
+    resolved_at TIMESTAMPTZ,
+    resolution_note TEXT DEFAULT ''
  );

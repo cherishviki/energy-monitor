@@ -106,8 +106,8 @@ func (h *ReportHandler) Download(c *gin.Context) {
  		response.BadRequest(c, "报告文件不存在")
  		return
  	}
- 	c.Header("Content-Disposition", fmt.Sprintf(`attachment; filename="report_%d.html"`, id))
- 	c.Header("Content-Type", "text/html; charset=utf-8")
+	c.Header("Content-Disposition", fmt.Sprintf(`inline; filename="report_%d.html"`, id))
+	c.Header("Content-Type", "text/html; charset=utf-8")
  	c.File(rpt.FilePath)
  }
 

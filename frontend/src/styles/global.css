@@ -394,6 +394,9 @@ input, select, textarea {
     transform: translateY(0);
   }
 }
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
 
 .fade-in {
   animation: slide-in 0.3s ease forwards;

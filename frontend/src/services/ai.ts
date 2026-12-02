@@ -19,3 +19,8 @@ export async function getForecast() {
   const res = await api.get('/ai/forecast')
   return res.data
 }
+
+export async function sendCopilotMessage(message: string) {
+  const res = await api.post('/ai/copilot', { message })
+  return res.data
+}
